@@ -102,6 +102,17 @@ const INCUBATORS = [
   ['hdfc-parivartan', 'HDFC Bank Parivartan'],
 ];
 
+const VALUES = [
+  ['Our mission', 'Create groundbreaking one-health sustainability innovations and make a positive impact for marginalized and working-class communities at an affordable price.'],
+  ['Our vision', 'A future where early, antibiotic-responsible mastitis screening and precision veterinary care are standard on every dairy farm.'],
+];
+const AREAS = [
+  ['Diagnostics', 'Quadmastest, PregKine and rapid test kits.'],
+  ['Animal care', 'Herbal udder care such as Mastoveda and Fine Kine.'],
+  ['Devices', 'Inline monitoring with iQ and NIRAMM.'],
+  ['Services', 'PashuCentral, PashuPartner and PashuX.'],
+];
+const NAV = [['Overview', 'overview'], ['Mission', 'mission'], ['Leadership', 'leadership'], ['Journey', 'journey']];
 const H = 'font-display text-3xl font-bold tracking-tight text-slate-900';
 const FOCUS = [
   ['One-Health and AMR', 'Animal, human and environmental health are connected. Early screening supports responsible antibiotic use and helps reduce antimicrobial resistance (AMR).'],
@@ -160,7 +171,7 @@ export default function About() {
   return (
     <div className="bg-white">
       <section className="relative isolate flex min-h-[420px] items-end py-12 text-white">
-        <img src="/images/about-bg.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_75%]" />
+        <img src="/images/slides/team.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-black/55" />
         <div className="container-page max-w-4xl">
           <h1 className="font-display text-4xl font-bold tracking-tight lg:text-5xl">Engineering One-Health innovations from Chennai</h1>
@@ -168,24 +179,65 @@ export default function About() {
         </div>
       </section>
 
-      <section className="py-12">
+      <nav aria-label="About sections" className="border-b border-slate-200">
+        <div className="container-page flex gap-8 overflow-x-auto py-4">
+          {NAV.map(([label, id]) => (
+            <a key={id} href={`#${id}`} className="text-sm font-semibold text-slate-600 hover:text-brand-900">{label}</a>
+          ))}
+        </div>
+      </nav>
+
+      <section id="overview" className="scroll-mt-24 py-20">
         <div className="container-page">
-          <div className="grid gap-8 md:grid-cols-3">
-            {FOCUS.map(([title, text]) => (
-              <div key={title} className="border-t-2 border-brand-800 pt-4">
-                <h2 className="font-display text-xl font-bold text-slate-900">{title}</h2>
-                <p className="mt-2 leading-relaxed text-slate-600">{text}</p>
-              </div>
-            ))}
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div>
+              <h2 className="font-display text-4xl font-bold tracking-tight text-slate-900">Who we are</h2>
+              <p className="mt-5 text-lg leading-relaxed text-slate-600">Chimertech was founded in Chennai in 2021. We bring pharma, diagnostics and veterinary experience together to make animal healthcare practical for the people who look after cattle every day.</p>
+              <p className="mt-4 text-lg leading-relaxed text-slate-600">Our work spans point-of-care diagnostics, herbal care and a connected dairy ecosystem.</p>
+            </div>
+            <img src="/images/slides/team-talk.jpg" alt="A speaker addressing the Chimertech team" className="mx-auto max-h-[560px] w-auto max-w-full rounded-3xl" />
           </div>
-          <dl className="mt-10 grid gap-6 rounded-2xl bg-brand-50 p-6 sm:grid-cols-3">
+          <dl className="mt-16 grid gap-8 border-y border-slate-200 py-8 sm:grid-cols-3">
             {STATS.map(([value, label]) => (
               <div key={value}>
-                <dt className="font-display text-3xl font-bold text-brand-900">{value}</dt>
-                <dd className="text-sm text-slate-600">{label}</dd>
+                <dt className="font-display text-4xl font-bold text-brand-900">{value}</dt>
+                <dd className="mt-1 text-slate-600">{label}</dd>
               </div>
             ))}
           </dl>
+          <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_2fr]">
+            <h2 className="font-display text-4xl font-bold tracking-tight text-slate-900">Our R&D story</h2>
+            <div className="divide-y divide-slate-200">
+              {FOCUS.map(([title, text]) => (
+                <div key={title} className="py-6 first:pt-0">
+                  <h3 className="font-display text-2xl font-bold text-slate-900">{title}</h3>
+                  <p className="mt-2 text-lg leading-relaxed text-slate-600">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mission" className="scroll-mt-24 bg-brand-950 py-20 text-white">
+        <div className="container-page">
+          <div className="grid gap-12 lg:grid-cols-2">
+            {VALUES.map(([title, text]) => (
+              <div key={title} className="border-l-4 border-emerald-400 pl-6">
+                <h2 className="text-lg font-bold text-emerald-300">{title}</h2>
+                <p className="mt-3 font-display text-2xl font-bold leading-snug">{text}</p>
+              </div>
+            ))}
+          </div>
+          <h2 className="mt-16 font-display text-3xl font-bold">What we do</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {AREAS.map(([title, text]) => (
+              <div key={title} className="rounded-2xl bg-white/10 p-6">
+                <h3 className="text-xl font-bold">{title}</h3>
+                <p className="mt-2 text-emerald-100">{text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -220,7 +272,7 @@ export default function About() {
 
       <section className="py-12">
         <div className="container-page">
-          <h2 className={H}>Our journey</h2>
+          <h2 id="journey" className={`${H} scroll-mt-24`}>Our journey</h2>
           <ol className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {MILESTONES.map((m) => (
               <li key={m.year} className="border-l-2 border-brand-800 pl-4">

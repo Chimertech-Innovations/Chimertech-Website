@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const P = '/images/products/';
-const H = 'font-display text-3xl font-bold tracking-tight text-slate-900';
 const WHY = [
   ['Built for the farm gate', 'Rapid, non-invasive and point-of-care solutions designed for everyday dairy conditions.'],
   ['Affordable and easy to use', 'Practical tools for farmers, veterinarians and dairy communities.'],
@@ -10,73 +8,50 @@ const WHY = [
   ['Research-led', 'Supported by national grants, incubators and academic collaborators.'],
 ];
 const TECH = [
-  ['Quadmastest', 'Reagent-free detection of subclinical mastitis.'],
-  ['PashuCentral', 'A one-stop ecosystem for livestock products and services.'],
-  ['PashuPartner', 'The partner arm of our connected dairy ecosystem.'],
-  ['PashuX', 'AI intelligence for dairy health.'],
+  ['PashuCentral', 'Village service network', 'Brings dairy technology, veterinary solutions, diagnostics, breeding support and digital farm management closer to farmers.'],
+  ['PashuPartner', 'Doorstep support', 'Trained professionals provide on-farm testing, preventive care and practical recommendations.'],
+  ['PashuX', 'AI-powered intelligence', 'Digital products that help farmers monitor animal health, manage farm operations and make better decisions.'],
+  ['iHerd', 'Connected herd platform', 'Links diagnostic devices and field services, with results viewable by farmers and veterinarians.'],
+];
+const MORE = [
+  ['NIRAMM', 'Inline health and milk quality monitoring.'],
+  ['Inline Quadmastest (iQ)', 'Quarter-wise mastitis monitoring during milking.'],
+  ['Fine Kine', 'Teat sealant for post-milking udder hygiene.'],
+  ['MooFoam', 'Part of our herbal udder health range.'],
+];
+const FLOW = [
+  ['Detect', 'Screen quarter-wise with Quadmastest, before signs are visible.'],
+  ['Treat', 'Support recovery with Mastoveda, alongside veterinary advice.'],
+  ['Prevent', 'Protect teats after milking with Fine Kine.'],
+  ['Monitor', 'Follow herd health through our connected digital platform.'],
+];
+const SERVE = [
+  ['Dairy farmers', 'Simple tools for early action on the farm.'],
+  ['Veterinarians', 'Point-of-care results to support decisions in the field.'],
+  ['Cooperatives', 'A practical way to look after milk quality at source.'],
+  ['Rural entrepreneurs', 'PashuCentral franchise opportunities in local communities.'],
 ];
 const STATS = [['150+', 'Products'], ['10+', 'Countries delivered to'], ['40+', 'Years of collective expertise'], ['2021', 'Founded in Chennai']];
-const PRODUCTS = [
-  ['Quadmastest Pro', 'Mastitis screening with a portable wireless printer.', 'quadmastest pro.avif'],
-  ['PregKine', 'Rapid bovine pregnancy test kit.', 'pregkine.avif'],
-  ['Mastoveda', 'Herbal care for udder health.', 'mastoveda.avif'],
+const BIG = 'font-display text-4xl font-bold tracking-tight text-slate-900 lg:text-5xl';
+const SOLUTIONS = [
+  ['Quadmastest Pro', 'Screen for mastitis at the point of care and print the result on a portable wireless printer.', 'quadmastest pro.avif'],
+  ['PregKine', 'A rapid bovine pregnancy test kit that helps farmers plan breeding and care sooner.', 'pregkine.avif'],
+  ['Mastoveda', 'Herbal care that supports everyday udder health.', 'mastoveda.avif'],
+];
+const STORIES = [
+  ['pashu.jpg', 'The launch of Pashu Central'],
+  ['pashu-bag.jpg', 'A Pashu Central bag presentation at our office'],
+  ['bharat-award.jpg', 'Bharat Entrepreneurs Award 2025'],
+  ['earthon-award.jpg', 'EarthON Seeds of Change Award'],
 ];
 const PARTNERS = [['icar', 'ICAR'], ['birac', 'BIRAC'], ['iit-kanpur-siic', 'SIIC, IIT Kanpur'], ['iit-ropar', 'IIT Ropar'], ['tanuvas', 'TANUVAS'], ['startup-india', 'Startup India']];
-
-// Photos live in public/images/slides
-const SLIDES = [
-  ['pashu.jpg', 'The launch of Pashu Central'],
-  ['team.jpg', 'The Chimertech team at the office'],
-  ['pashu-bag.jpg', 'A Pashu Central bag being presented at the Chimertech office'],
-  ['team-talk.jpg', 'A speaker addressing the Chimertech team'],
-  ['bharat-award.jpg', 'Dr. Ragul Paramasivam honoured with the Bharat Entrepreneurs Award 2025'],
-  ['earthon-award.jpg', 'Chimertech receiving the EarthON Seeds of Change Award at IIT Ropar’s bootcamp'],
-];
-
-function Slideshow() {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setTimeout(() => setActive((i) => (i + 1) % SLIDES.length), 4000);
-    return () => clearTimeout(timer);
-  }, [active]);
-
-  return (
-    <div className="mx-auto w-full max-w-md">
-      <div className="relative h-[520px] overflow-hidden rounded-xl bg-brand-950">
-        {SLIDES.map(([file, alt], i) => (
-          <img
-            key={file}
-            src={`/images/slides/${file}`}
-            alt={alt}
-            aria-hidden={i !== active}
-            className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-700 ${i === active ? 'opacity-100' : 'opacity-0'}`}
-          />
-        ))}
-      </div>
-      <div className="mt-3 flex justify-center gap-2">
-        {SLIDES.map(([file], i) => (
-          <button
-            key={file}
-            type="button"
-            aria-label={`Show slide ${i + 1}`}
-            aria-current={i === active}
-            onClick={() => setActive(i)}
-            className={`h-3 w-3 cursor-pointer rounded-full ${i === active ? 'bg-brand-900' : 'bg-slate-300'}`}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export default function Home() {
   return (
     <div className="bg-white">
       {/* Short text at the bottom keeps the herd clearly visible */}
       <section className="relative isolate flex h-[calc(100vh-6rem)] min-h-[520px] items-end text-white">
-        <img src="/images/slides/herd.jpg" alt="Dairy cows on a green farm" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_65%]" />
+        <img src="/images/about-bg.jpg" alt="Dairy cows grazing on a green pasture" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_65%]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
         <div className="container-page flex flex-col gap-6 pb-10 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -90,64 +65,137 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-label="Impact" className="bg-brand-950 py-8 text-white">
-        <dl className="container-page grid grid-cols-2 gap-6 lg:grid-cols-4">
-          {STATS.map(([value, label]) => (
-            <div key={label}>
-              <dt className="font-display text-3xl font-bold">{value}</dt>
-              <dd className="text-sm text-emerald-100">{label}</dd>
-            </div>
-          ))}
-        </dl>
+      <section className="pb-12">
+        <div className="container-page">
+          <dl className="relative z-10 -mt-8 grid grid-cols-2 gap-6 rounded-2xl bg-white p-8 shadow-xl lg:grid-cols-4">
+            {STATS.map(([value, label]) => (
+              <div key={label}>
+                <dt className="font-display text-5xl font-bold text-brand-900">{value}</dt>
+                <dd className="mt-1 text-slate-600">{label}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-10 grid items-center gap-10 lg:grid-cols-2">
+          <p className="font-display text-2xl font-bold leading-snug text-slate-900 lg:text-4xl">
+            Chimertech is a Chennai company building diagnostics, herbal care and digital services that help dairy farmers act on animal health problems early.
+          </p>
+          <img src="/images/slides/team.jpg" alt="The Chimertech team at the office" className="w-full rounded-3xl" />
+          </div>
+        </div>
       </section>
 
-      <section className="py-14">
+      <section className="bg-brand-50 py-12">
         <div className="container-page">
-          <h2 className={H}>Why choose Chimertech</h2>
-          <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className={BIG}>From testing to treatment</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {SOLUTIONS.map(([title, text, img]) => (
+              <article key={title} className="flex flex-col rounded-2xl bg-white p-5 shadow-sm transition hover:shadow-lg">
+                <img src={P + img} alt={title} className="h-56 w-full object-contain" />
+                <h3 className="mt-4 font-display text-xl font-bold text-slate-900">{title}</h3>
+                <p className="mt-2 flex-1 text-slate-600">{text}</p>
+                <Link to="/products" className="mt-4 font-semibold text-brand-800 hover:underline">View products →</Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="technology" className="bg-brand-950 py-12 text-white">
+        <div className="container-page">
+          <h2 className="max-w-2xl font-display text-4xl font-bold tracking-tight lg:text-5xl">One connected ecosystem, from village to cloud</h2>
+          <p className="mt-4 max-w-2xl text-lg text-emerald-100">Our phygital model pairs digital tools with people on the ground.</p>
+          <div className="mt-10 grid gap-px overflow-hidden rounded-3xl bg-white/15 md:grid-cols-2">
+            {TECH.map(([name, tag, text]) => (
+              <article key={name} className="bg-brand-950 p-8 transition hover:bg-brand-900">
+                <p className="text-sm font-semibold text-emerald-300">{tag}</p>
+                <h3 className="mt-2 font-display text-3xl font-bold">{name}</h3>
+                <p className="mt-3 text-emerald-100">{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12">
+        <div className="container-page">
+          <h2 className={BIG}>A complete approach to mastitis</h2>
+          <ol className="mt-10 grid gap-8 md:grid-cols-4">
+            {FLOW.map(([title, text], i) => (
+              <li key={title} className="border-t-4 border-brand-800 pt-5">
+                <span className="text-sm font-bold text-brand-800">Step {i + 1}</span>
+                <h3 className="mt-1 font-display text-2xl font-bold text-slate-900">{title}</h3>
+                <p className="mt-2 text-slate-600">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <h3 className="mt-10 font-display text-2xl font-bold text-slate-900">More from our portfolio</h3>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {MORE.map(([name, text]) => (
+              <li key={name} className="rounded-2xl bg-brand-50 p-6">
+                <h4 className="font-bold text-brand-900">{name}</h4>
+                <p className="mt-2 text-sm text-slate-600">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="py-12">
+        <div className="container-page grid gap-12 lg:grid-cols-[1fr_2fr]">
+          <h2 className={`${BIG} self-start lg:sticky lg:top-32`}>Why choose Chimertech</h2>
+          <ul className="divide-y divide-slate-200">
             {WHY.map(([title, text]) => (
-              <div key={title} className="border-t-2 border-brand-800 pt-4">
-                <h3 className="font-bold text-slate-900">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
+              <li key={title} className="py-5 first:pt-0">
+                <h3 className="font-display text-2xl font-bold text-slate-900">{title}</h3>
+                <p className="mt-2 text-lg text-slate-600">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="bg-brand-50 py-12">
+        <div className="container-page">
+          <h2 className={BIG}>Who we work for</h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {SERVE.map(([title, text]) => (
+              <div key={title} className="rounded-2xl bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <h3 className="font-display text-xl font-bold text-slate-900">{title}</h3>
+                <p className="mt-2 text-slate-600">{text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="technology" className="bg-brand-50 py-8">
-        <div className="container-page grid items-start gap-8 lg:grid-cols-2">
-          <div>
-            <h2 className={`${H} lg:text-4xl`}>Technology and phygital ecosystem</h2>
-            <ul className="mt-4 divide-y divide-brand-100">
-              {TECH.map(([name, text]) => (
-                <li key={name} className="py-3">
-                  <h3 className="text-lg font-bold text-brand-900">{name}</h3>
-                  <p className="text-base text-slate-600">{text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Slideshow />
+      <section className="relative isolate py-16 text-white">
+        <img src="/images/slides/team-talk.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-brand-950/85" />
+        <div className="container-page max-w-3xl">
+          <h2 className="font-display text-4xl font-bold">Research that starts with the farm</h2>
+          <p className="mt-5 text-lg leading-relaxed">Subclinical mastitis is an udder infection with no visible signs, so milk can be lost before anyone notices. Our research combines veterinary science, biotechnology and bioelectronics to make problems like this easier to find where the animal is.</p>
+          <Link to="/about" className="mt-8 inline-block rounded-full bg-white px-6 py-3 font-semibold text-brand-950">Read our story</Link>
         </div>
       </section>
 
-      <section className="py-14">
+      <section className="py-12">
         <div className="container-page">
-          <h2 className={H}>Product highlights</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {PRODUCTS.map(([name, text, img]) => (
-              <article key={name} className="rounded-xl border border-brand-100 p-5">
-                <img src={P + img} alt={name} className="h-48 w-full object-contain" />
-                <h3 className="mt-4 font-bold text-slate-900">{name}</h3>
-                <p className="mt-1 text-sm text-slate-600">{text}</p>
-                <div className="mt-4 flex gap-4 text-sm font-semibold text-brand-800">
-                  <Link to="/products">View details</Link>
-                  <Link to="/contact">Enquire</Link>
-                </div>
-              </article>
+          <h2 className={BIG}>Launches and recognition</h2>
+          <div className="mt-10 grid items-start gap-6 md:grid-cols-2">
+            {STORIES.map(([file, caption]) => (
+              <figure key={file}>
+                <img src={`/images/slides/${file}`} alt={caption} className="h-auto w-full rounded-2xl" />
+                <figcaption className="mt-3 text-slate-600">{caption}</figcaption>
+              </figure>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="bg-brand-900 py-16 text-white">
+        <div className="container-page flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <h2 className="max-w-xl font-display text-3xl font-bold">Bring better animal health to your dairy community</h2>
+          <Link to="/contact" className="rounded-full bg-white px-7 py-3 font-semibold text-brand-950">Talk to our team</Link>
         </div>
       </section>
 
