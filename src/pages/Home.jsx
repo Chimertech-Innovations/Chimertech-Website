@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 const P = '/images/products/';
@@ -47,8 +48,20 @@ const STORIES = [
 const PARTNERS = [['icar', 'ICAR'], ['birac', 'BIRAC'], ['iit-kanpur-siic', 'SIIC, IIT Kanpur'], ['iit-ropar', 'IIT Ropar'], ['tanuvas', 'TANUVAS'], ['startup-india', 'Startup India']];
 
 export default function Home() {
+  const page = useRef(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach(({ target }) => {
+        target.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'ease-out' });
+        observer.unobserve(target);
+      });
+    }, { threshold: 0.1 });
+    page.current.querySelectorAll('section h2').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="bg-white">
+    <div ref={page} className="bg-white">
       {/* Short text at the bottom keeps the herd clearly visible */}
       <section className="relative isolate flex h-[calc(100vh-6rem)] min-h-[520px] items-end text-white">
         <img src="/images/about-bg.jpg" alt="Dairy cows grazing on a green pasture" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_65%]" />
@@ -104,6 +117,10 @@ export default function Home() {
         <div className="container-page">
           <h2 className="max-w-2xl font-display text-4xl font-bold tracking-tight lg:text-5xl">One connected ecosystem, from village to cloud</h2>
           <p className="mt-4 max-w-2xl text-lg text-emerald-100">Our phygital model pairs digital tools with people on the ground.</p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <img src="/images/slides/pashu.jpg" alt="The launch of Pashu Central" className="h-80 w-full rounded-3xl bg-white/10 object-contain" />
+            <img src="/images/slides/pashu-bag.jpg" alt="A Pashu Central bag presentation" className="h-80 w-full rounded-3xl bg-white/10 object-contain" />
+          </div>
           <div className="mt-10 grid gap-px overflow-hidden rounded-3xl bg-white/15 md:grid-cols-2">
             {TECH.map(([name, tag, text]) => (
               <article key={name} className="bg-brand-950 p-8 transition hover:bg-brand-900">
@@ -196,6 +213,17 @@ export default function Home() {
         <div className="container-page flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <h2 className="max-w-xl font-display text-3xl font-bold">Bring better animal health to your dairy community</h2>
           <Link to="/contact" className="rounded-full bg-white px-7 py-3 font-semibold text-brand-950">Talk to our team</Link>
+        </div>
+      </section>
+
+      <section className="border-t border-brand-100 py-10">
+        <div className="container-page text-center">
+          <h2 className="font-bold text-slate-700">Supported through grants and programmes</h2>
+          <ul className="mt-5 flex flex-wrap justify-center gap-3">
+            {['DBT – BIRAC', 'DST – NIDHI PRAYAS', 'NSTEDB – Seed Fund', 'ICAR – IARI RKVY RAFTAAR', 'EDII – TN-IVP', 'HDFC Parivartan', 'SBI Foundation'].map((g) => (
+              <li key={g} className="rounded-full border border-brand-100 px-4 py-2 text-sm font-semibold text-brand-900">{g}</li>
+            ))}
+          </ul>
         </div>
       </section>
 

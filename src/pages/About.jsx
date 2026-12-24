@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MILESTONES } from '../data/company';
 
@@ -91,7 +91,6 @@ const INCUBATORS = [
   ['iit-ropar', 'IIT Ropar'],
   ['iit-kanpur-siic', 'SIIC, IIT Kanpur'],
   ['itnt', 'iTNT Hub'],
-  ['network', 'Partner organisation'],
   ['forge', 'Forge'],
   ['fort', 'FORT'],
   ['nabard', 'NABARD'],
@@ -167,9 +166,21 @@ function LogoPopup({ logo: [file, name], onClose }) {
 
 export default function About() {
   const [logo, setLogo] = useState(null);
+  const page = useRef(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach(({ target }) => {
+        target.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'ease-out' });
+        observer.unobserve(target);
+      });
+    }, { threshold: 0.1 });
+    page.current.querySelectorAll('section h2').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="bg-white">
+    <div ref={page} className="bg-white">
       <section className="relative isolate flex min-h-[420px] items-end py-12 text-white">
         <img src="/images/slides/team.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-black/55" />
