@@ -1,12 +1,18 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Package, ShieldCheck } from 'lucide-react';
-import { getProductBySlug, PRODUCTS } from '../data/products';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ChevronRight,
+  ExternalLink,
+  FileDown,
+} from 'lucide-react';
+import { getProductBySlug, getRelatedProducts, PRODUCT_CATEGORIES } from '../data/products';
 
 // Product Information Page
+// Displays official Chimertech product details, highlights, and enquiry CTAs.
 // Owner: Tarakesh (Product Information, specifications, benefits, features & enquiry CTA)
-// TODO (Tarakesh):
-// 1. Add product image gallery / technical brochure download button.
-// 2. Verify detailed technical specs against official product datasheets.
+// Note: Corporate website only — no cart, checkout, or online payment.
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -16,74 +22,103 @@ export default function ProductDetail() {
     return (
       <section className="section-pad">
         <div className="container-page text-center">
-          <h1 className="font-display text-3xl font-bold text-slate-900">Product Not Found</h1>
-          <p className="mt-3 text-slate-600">
-            The product you are looking for does not exist or may have moved.
+          <span className="inline-block rounded-full bg-brand-100 px-3.5 py-1 text-xs font-semibold text-brand-900">
+            Product Catalog
+          </span>
+          <h1 className="mt-4 font-display text-3xl font-bold text-slate-900">
+            Product Not Found
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-slate-600">
+            The product you are looking for does not exist or may have moved. Browse our categories
+            below to find it.
           </p>
-          <Link
-            to="/products"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to All Products
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-800"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to All Products
+            </Link>
+            {PRODUCT_CATEGORIES.filter((c) => c.id !== 'all')
+              .slice(0, 4)
+              .map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/products?category=${cat.id}`}
+                  className="inline-flex items-center rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-brand-800 hover:text-brand-900"
+                >
+                  {cat.shortLabel}
+                </Link>
+              ))}
+          </div>
         </div>
       </section>
     );
   }
 
-  const relatedProducts = PRODUCTS.filter((item) => item.slug !== product.slug).slice(0, 3);
+  const relatedProducts = getRelatedProducts(product, 4);
 
   return (
     <div>
-      {/* Top Breadcrumb + Product Overview */}
-      <section className="bg-white border-b border-slate-200 py-12 lg:py-16">
+      {/* 1. BREADCRUMB + PRODUCT OVERVIEW */}
+      <section className="border-b border-slate-200 bg-white py-10 lg:py-16">
         <div className="container-page">
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-900"
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Products
-          </Link>
+            <Link to="/" className="hover:text-brand-900">
+              Home
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+            <Link to="/products" className="hover:text-brand-900">
+              Products
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+            <Link to={`/products?category=${product.category}`} className="hover:text-brand-900">
+              {product.categoryLabel}
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+            <span className="font-semibold text-slate-900">{product.name}</span>
+          </nav>
 
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-12">
-            {/* Visual Panel */}
-            <div className="lg:col-span-6">
-              {/* TODO (Tarakesh): Replace with high-res product photo */}
-              <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-[#F8FAF8] p-10 text-center">
-                <Package className="h-14 w-14 text-brand-800" />
-                <p className="mt-4 font-display text-lg font-bold text-slate-900">
-                  {product.name}
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  High-resolution product image placeholder
-                </p>
+          <div className="mt-8 grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+            {/* Official Product Image */}
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="flex aspect-square items-center justify-center">
+                  <img
+                    src={product.image}
+                    alt={product.imageAlt}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Product Summary & Enquiry CTA */}
-            <div className="lg:col-span-6 space-y-5">
+            {/* Product Details & Enquiry CTAs */}
+            <div className="space-y-5 lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-900">
+                <Link
+                  to={`/products?category=${product.category}`}
+                  className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-900 transition hover:bg-brand-200/70"
+                >
                   {product.categoryLabel}
-                </span>
-                <span className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600">
-                  {product.badge}
+                </Link>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
+                  {product.group}
                 </span>
               </div>
 
-              <h1 className="font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                 {product.name}
               </h1>
 
-              <p className="text-lg font-medium text-brand-900">{product.tagline}</p>
-
-              <p className="text-base leading-relaxed text-slate-600">{product.description}</p>
-
-              <div className="flex flex-wrap gap-4 pt-3">
+              {/* Primary CTA Group */}
+              <div className="flex flex-wrap gap-3 pt-1">
                 <Link
-                  to={`/contact?product=${encodeURIComponent(product.name)}`}
+                  to={`/contact?type=product&product=${encodeURIComponent(product.name)}`}
                   className="inline-flex items-center gap-2 rounded-full bg-brand-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
                 >
                   Request Product Enquiry
@@ -96,84 +131,144 @@ export default function ProductDetail() {
                   Schedule a Demo
                 </Link>
               </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                <Link
+                  to={`/contact?type=product&subject=${encodeURIComponent(
+                    `Technical datasheet request for ${product.name}`
+                  )}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-brand-800 hover:text-brand-950"
+                >
+                  <FileDown className="h-4 w-4" />
+                  Request Technical Datasheet
+                </Link>
+                {product.sourceUrl && (
+                  <>
+                    <span className="text-slate-300">•</span>
+                    <a
+                      href={product.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-brand-900"
+                    >
+                      Official Listing
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </>
+                )}
+              </div>
+
+              {/* Official Details Card */}
+              <div className="rounded-2xl border border-slate-200 bg-[#F8FAF8] p-6">
+                <h2 className="font-display text-lg font-bold text-slate-900">
+                  Product Information
+                </h2>
+                <dl className="mt-4 divide-y divide-slate-200/80">
+                  {product.specifications.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        {spec.label}
+                      </dt>
+                      <dd className="text-sm font-semibold text-slate-900">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features, Benefits & Specifications */}
+      {/* 2. OFFICIAL DESCRIPTION & HIGHLIGHTS */}
       <section className="section-pad">
-        <div className="container-page grid gap-10 lg:grid-cols-12">
-          {/* Features & Benefits */}
-          <div className="lg:col-span-7 space-y-8">
-            <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-              <h2 className="font-display text-2xl font-bold text-slate-900">Key Features</h2>
-              <ul className="mt-5 space-y-3.5">
-                {product.highlights.map((feature) => (
-                  <li key={feature} className="flex items-start gap-3 text-sm text-slate-700">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-              <h2 className="font-display text-2xl font-bold text-slate-900">
-                Clinical &amp; Farm Benefits
-              </h2>
-              <ul className="mt-5 space-y-3.5">
-                {product.benefits.map((benefit) => (
-                  <li key={benefit} className="flex items-start gap-3 text-sm text-slate-700">
-                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-                    <span>{benefit}</span>
-                  </li>
-                ))}
-              </ul>
+        <div className="container-page grid gap-8 lg:grid-cols-12">
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8 lg:col-span-7">
+            <h2 className="font-display text-2xl font-bold text-slate-900">Description</h2>
+            <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
+              {product.description}
             </div>
           </div>
 
-          {/* Technical Specifications Table */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-              <h2 className="font-display text-2xl font-bold text-slate-900">
-                Technical Specifications
-              </h2>
-              <dl className="mt-6 divide-y divide-slate-100">
-                {product.specifications.map((spec) => (
-                  <div key={spec.label} className="py-3.5">
-                    <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      {spec.label}
-                    </dt>
-                    <dd className="mt-1 text-sm font-medium text-slate-900">{spec.value}</dd>
-                  </div>
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8 lg:col-span-5">
+            <h2 className="font-display text-2xl font-bold text-slate-900">Key Highlights</h2>
+            {product.highlights.length > 0 ? (
+              <ul className="mt-5 space-y-3">
+                {product.highlights.map((point) => (
+                  <li key={point} className="flex items-start gap-2.5 text-sm text-slate-700">
+                    <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-brand-600" />
+                    <span>{point}</span>
+                  </li>
                 ))}
-              </dl>
-            </div>
+              </ul>
+            ) : (
+              <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                Contact Chimertech to request detailed technical specifications and product
+                documentation for {product.name}.
+              </p>
+            )}
+
+            <Link
+              to={`/contact?type=product&product=${encodeURIComponent(product.name)}`}
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800"
+            >
+              Enquire About {product.name}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Related Products */}
-      <section className="bg-white border-t border-slate-200 py-16">
+      {/* 3. RELATED PRODUCTS IN SAME GROUP / CATEGORY */}
+      <section className="border-t border-slate-200 bg-white py-16">
         <div className="container-page">
-          <h2 className="font-display text-2xl font-bold text-slate-900">
-            Explore Other Solutions
-          </h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">
+                Same Group &amp; Category
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-slate-900">
+                Related Products
+              </h2>
+            </div>
+            <Link
+              to={`/products?category=${product.category}`}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:text-brand-950"
+            >
+              More in {product.categoryLabel}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {relatedProducts.map((item) => (
               <Link
                 key={item.slug}
                 to={`/products/${item.slug}`}
-                className="group rounded-2xl border border-slate-200 bg-[#F8FAF8] p-6 transition hover:border-brand-600/50 hover:bg-white"
+                className="group overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAF8] transition hover:border-brand-600/50 hover:bg-white hover:shadow-md"
               >
-                <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">
-                  {item.categoryLabel}
-                </p>
-                <h3 className="mt-2 font-display text-lg font-bold text-slate-900 group-hover:text-brand-900">
-                  {item.name}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-600">{item.tagline}</p>
+                <div className="flex aspect-[4/3] items-center justify-center border-b border-slate-100 bg-white p-4">
+                  <img
+                    src={item.image}
+                    alt={item.imageAlt}
+                    loading="lazy"
+                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-4">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-700">
+                    {item.group}
+                  </p>
+                  <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold text-slate-900 group-hover:text-brand-900">
+                    {item.name}
+                  </h3>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand-800">
+                    View Details
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
