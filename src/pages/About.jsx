@@ -141,7 +141,9 @@ export default function About() {
             ))}
           </div>
 
-          <h2 className={`${H2} mt-16`}>Meet our team</h2>
+          <h2 className={`${H2} mt-16`}>
+            
+          </h2>
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {TEAM.map(([name, photo]) => (
               <div key={name} className="overflow-hidden rounded-2xl border border-brand-100 bg-white">
