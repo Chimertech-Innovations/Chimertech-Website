@@ -62,13 +62,13 @@
 
 .reveal-load {
   opacity: 0;
-  animation: corpRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: corpRise 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: var(--reveal-delay, 0ms);
 }
 
 .search-spawn {
   opacity: 0;
-  animation: cardSpawn 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cardSpawn 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: var(--reveal-delay, 0ms);
 }
 
@@ -76,8 +76,8 @@
   opacity: 0;
   transform: translateY(22px);
   transition:
-    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
@@ -241,12 +241,12 @@ input[type='search']::-webkit-search-results-decoration {
 }
 
 .iot-panel-media {
-  animation: slideInLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: slideInLeft 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .iot-panel-copy {
   opacity: 0;
-  animation: slideInRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) 70ms forwards;
+  animation: slideInRight 0.88s cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
 }
 
 /* Left accent bar vertical draw inside Reveal */

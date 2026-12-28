@@ -210,26 +210,26 @@ export default function Products() {
             <div className="lg:col-span-7">
               <p
                 className="reveal-load text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#9ED4BC]"
-                style={{ '--reveal-delay': '40ms' }}
+                style={{ '--reveal-delay': '120ms' }}
               >
                 Chimertech Product Catalog
               </p>
               <h1
                 className="reveal-load mt-3 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-[-0.015em] text-white [text-wrap:balance] sm:text-5xl lg:text-[3.1rem]"
-                style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '120ms' }}
+                style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '340ms' }}
               >
                 Dairy health diagnostics and farm equipment.
               </h1>
               <p
                 className="reveal-load mt-4 max-w-xl text-[16.5px] leading-[1.68] text-[#D2DDD7]"
-                style={{ '--reveal-delay': '200ms' }}
+                style={{ '--reveal-delay': '560ms' }}
               >
                 Browse mastitis detection devices, udder care solutions, rapid test kits, livestock
                 nutrition, milking systems, and veterinary tools built for dairy farms and clinics.
               </p>
               <div
                 className="reveal-load mt-7 flex flex-wrap items-center gap-4"
-                style={{ '--reveal-delay': '280ms' }}
+                style={{ '--reveal-delay': '780ms' }}
               >
                 <a
                   href="#catalog-top"
@@ -248,7 +248,7 @@ export default function Products() {
             </div>
 
             {/* Spacious Architectural Summary Card */}
-            <div className="reveal-load lg:col-span-5" style={{ '--reveal-delay': '180ms' }}>
+            <div className="reveal-load lg:col-span-5" style={{ '--reveal-delay': '480ms' }}>
               <div className="grid grid-cols-2 divide-x divide-y divide-white/10 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.04]">
                 <div className="p-7 transition-colors hover:bg-white/[0.04] sm:p-8">
                   <p

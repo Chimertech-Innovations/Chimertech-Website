@@ -220,19 +220,19 @@ export default function Technology() {
             <div className="lg:col-span-7">
               <p
                 className="reveal-load text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9ED4BC]"
-                style={{ '--reveal-delay': '40ms' }}
+                style={{ '--reveal-delay': '120ms' }}
               >
                 Technology &amp; Research
               </p>
               <h1
                 className="reveal-load mt-2 max-w-2xl text-3xl font-semibold leading-[1.1] tracking-[-0.015em] text-white [text-wrap:balance] sm:text-4xl lg:text-[2.75rem]"
-                style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '120ms' }}
+                style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '340ms' }}
               >
                 Non-invasive veterinary science built for the farm gate.
               </h1>
               <p
                 className="reveal-load mt-3 max-w-xl text-[15.5px] leading-[1.6] text-[#D2DDD7]"
-                style={{ '--reveal-delay': '200ms' }}
+                style={{ '--reveal-delay': '560ms' }}
               >
                 Chimertech translates laboratory-grade diagnostics and botanical science into rugged,
                 zero-consumable tools designed for everyday dairy operations.
@@ -240,7 +240,7 @@ export default function Technology() {
 
               <div
                 className="reveal-load mt-5 flex flex-wrap items-center gap-3"
-                style={{ '--reveal-delay': '280ms' }}
+                style={{ '--reveal-delay': '780ms' }}
               >
                 <Link
                   to="/products/quadmastest"
@@ -260,7 +260,7 @@ export default function Technology() {
 
               <div
                 className="reveal-load mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 sm:grid-cols-4"
-                style={{ '--reveal-delay': '360ms' }}
+                style={{ '--reveal-delay': '980ms' }}
               >
                 {HERO_FACTS.map((f) => (
                   <div key={f.label} className="transition-transform duration-200 hover:-translate-y-0.5">
@@ -287,7 +287,7 @@ export default function Technology() {
             </div>
 
             {/* Clean Pure-White Stage with Official Cutout — Zero Box Seams or Cropped Edges */}
-            <div className="reveal-load lg:col-span-5" style={{ '--reveal-delay': '180ms' }}>
+            <div className="reveal-load lg:col-span-5" style={{ '--reveal-delay': '460ms' }}>
               <div className="group overflow-hidden rounded-3xl bg-white shadow-2xl transition-shadow duration-500 hover:shadow-[0_28px_60px_rgba(0,0,0,0.32)]">
                 <div className="flex h-[300px] w-full items-center justify-center bg-white p-6 sm:h-[360px] lg:h-[380px]">
                   <img

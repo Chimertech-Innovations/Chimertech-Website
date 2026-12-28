@@ -69,7 +69,7 @@ export default function ProductDetail() {
           <nav
             aria-label="Breadcrumb"
             className="reveal-load flex flex-wrap items-center gap-2 text-[12.5px] text-[#525A55]"
-            style={{ '--reveal-delay': '40ms' }}
+            style={{ '--reveal-delay': '100ms' }}
           >
             <Link to="/products" className="hover:text-[#0B281E]">
               Products
@@ -84,7 +84,7 @@ export default function ProductDetail() {
 
           <div className="mt-4 grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
             {/* Large Crisp White Product Stage */}
-            <div className="reveal-load lg:col-span-6" style={{ '--reveal-delay': '80ms' }}>
+            <div className="reveal-load lg:col-span-6" style={{ '--reveal-delay': '220ms' }}>
               <div
                 className={`flex h-[320px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#E3E7E3] shadow-[0_10px_28px_rgba(11,40,30,0.06)] sm:h-[380px] lg:h-[420px] ${
                   specialFrame || 'bg-white p-6 sm:p-8'
@@ -109,26 +109,26 @@ export default function ProductDetail() {
               <div className="rounded-2xl border border-[#E3E7E3] bg-white p-5 shadow-sm sm:p-7">
                 <p
                   className="reveal-load text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#14533C]"
-                  style={{ '--reveal-delay': '120ms' }}
+                  style={{ '--reveal-delay': '320ms' }}
                 >
                   {product.group}
                 </p>
                 <h1
                   className="reveal-load mt-1.5 text-2xl font-semibold leading-[1.15] tracking-[-0.015em] text-[#141816] [text-wrap:balance] sm:text-3xl"
-                  style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '180ms' }}
+                  style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '480ms' }}
                 >
                   {product.name}
                 </h1>
                 <p
                   className="reveal-load mt-2.5 text-[14.5px] leading-[1.6] text-[#3F4642]"
-                  style={{ '--reveal-delay': '240ms' }}
+                  style={{ '--reveal-delay': '660ms' }}
                 >
                   {product.summary}
                 </p>
 
                 <div
                   className="reveal-load mt-5 flex flex-wrap gap-2.5"
-                  style={{ '--reveal-delay': '300ms' }}
+                  style={{ '--reveal-delay': '840ms' }}
                 >
                   <Link
                     to={`/contact?type=product&product=${encodeURIComponent(product.name)}`}
