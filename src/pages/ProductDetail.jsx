@@ -1,16 +1,10 @@
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  ChevronRight,
-  ExternalLink,
-  FileDown,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
+import Reveal from '../components/Reveal';
 import { getProductBySlug, getRelatedProducts, PRODUCT_CATEGORIES } from '../data/products';
 
 // Product Information Page
-// Displays official Chimertech product details, highlights, and enquiry CTAs.
+// Clean corporate layout inspired by Allflex, Labby, Mastatest & Datamars.
 // Owner: Tarakesh (Product Information, specifications, benefits, features & enquiry CTA)
 // Note: Corporate website only — no cart, checkout, or online payment.
 
@@ -20,33 +14,27 @@ export default function ProductDetail() {
 
   if (!product) {
     return (
-      <section className="section-pad">
+      <section className="bg-white py-24">
         <div className="container-page text-center">
-          <span className="inline-block rounded-full bg-brand-100 px-3.5 py-1 text-xs font-semibold text-brand-900">
-            Product Catalog
-          </span>
-          <h1 className="mt-4 font-display text-3xl font-bold text-slate-900">
-            Product Not Found
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-slate-600">
-            The product you are looking for does not exist or may have moved. Browse our categories
-            below to find it.
+          <h1 className="font-display text-3xl font-bold text-slate-900">Product not found</h1>
+          <p className="mx-auto mt-3 max-w-md text-sm text-slate-600">
+            The product you are looking for does not exist or may have moved.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-800"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-900 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to All Products
+              Back to Products
             </Link>
             {PRODUCT_CATEGORIES.filter((c) => c.id !== 'all')
-              .slice(0, 4)
+              .slice(0, 3)
               .map((cat) => (
                 <Link
                   key={cat.id}
                   to={`/products?category=${cat.id}`}
-                  className="inline-flex items-center rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-brand-800 hover:text-brand-900"
+                  className="inline-flex items-center rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium text-slate-700 hover:border-slate-500"
                 >
                   {cat.shortLabel}
                 </Link>
@@ -60,121 +48,107 @@ export default function ProductDetail() {
   const relatedProducts = getRelatedProducts(product, 4);
 
   return (
-    <div>
-      {/* 1. BREADCRUMB + PRODUCT OVERVIEW */}
-      <section className="border-b border-slate-200 bg-white py-10 lg:py-16">
+    <div className="bg-white font-[var(--font-corp)] text-[#1C1F1D]">
+      {/* 1. BREADCRUMB + SPLIT OVERVIEW */}
+      <section className="border-b border-[#E5E7E4] py-10 lg:py-16">
         <div className="container-page">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500"
+            className="flex flex-wrap items-center gap-2 text-[13px] text-[#636A66]"
           >
-            <Link to="/" className="hover:text-brand-900">
-              Home
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-            <Link to="/products" className="hover:text-brand-900">
+            <Link to="/products" className="hover:text-[#14533C]">
               Products
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-            <Link to={`/products?category=${product.category}`} className="hover:text-brand-900">
+            <span>/</span>
+            <Link to={`/products?category=${product.category}`} className="hover:text-[#14533C]">
               {product.categoryLabel}
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-            <span className="font-semibold text-slate-900">{product.name}</span>
+            <span>/</span>
+            <span className="text-[#1C1F1D]">{product.name}</span>
           </nav>
 
-          <div className="mt-8 grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
-            {/* Official Product Image */}
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="flex aspect-square items-center justify-center">
-                  <img
-                    src={product.image}
-                    alt={product.imageAlt}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
+          <div className="mt-8 grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+            {/* Clean Borderless Image Frame */}
+            <div className="reveal-load lg:col-span-6" style={{ '--reveal-delay': '100ms' }}>
+              <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-[#F5F6F4] p-8 sm:p-12">
+                <img
+                  src={product.image}
+                  alt={product.imageAlt}
+                  className="max-h-full max-w-full object-contain"
+                />
               </div>
             </div>
 
-            {/* Product Details & Enquiry CTAs */}
-            <div className="space-y-5 lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  to={`/products?category=${product.category}`}
-                  className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-900 transition hover:bg-brand-200/70"
+            {/* Clean Typographic Product Info */}
+            <div className="space-y-6 lg:col-span-6">
+              <div>
+                <p
+                  className="reveal-load text-[13px] font-semibold tracking-wide text-[#0E3F2D]"
+                  style={{ '--reveal-delay': '220ms' }}
                 >
-                  {product.categoryLabel}
-                </Link>
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
                   {product.group}
-                </span>
+                </p>
+                <h1
+                  className="reveal-load mt-2.5 text-3xl font-semibold leading-[1.18] tracking-[-0.01em] text-[#141816] sm:text-4xl"
+                  style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '400ms' }}
+                >
+                  {product.name}
+                </h1>
+                <p
+                  className="reveal-load mt-4 text-[16px] leading-[1.65] text-[#2E3431]"
+                  style={{ '--reveal-delay': '600ms' }}
+                >
+                  {product.summary}
+                </p>
               </div>
 
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                {product.name}
-              </h1>
-
-              {/* Primary CTA Group */}
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div
+                className="reveal-load flex flex-wrap gap-3 pt-1"
+                style={{ '--reveal-delay': '800ms' }}
+              >
                 <Link
                   to={`/contact?type=product&product=${encodeURIComponent(product.name)}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#14533C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0E3F2D]"
                 >
-                  Request Product Enquiry
+                  Request Enquiry
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to={`/contact?type=demo&product=${encodeURIComponent(product.name)}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition hover:border-brand-800 hover:text-brand-900"
+                  className="inline-flex items-center rounded-lg border border-[#C9CEC9] bg-white px-6 py-3 text-sm font-medium text-[#1C1F1D] transition hover:border-[#636A66]"
                 >
                   Schedule a Demo
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                <Link
-                  to={`/contact?type=product&subject=${encodeURIComponent(
-                    `Technical datasheet request for ${product.name}`
-                  )}`}
-                  className="inline-flex items-center gap-1.5 font-semibold text-brand-800 hover:text-brand-950"
-                >
-                  <FileDown className="h-4 w-4" />
-                  Request Technical Datasheet
-                </Link>
-                {product.sourceUrl && (
-                  <>
-                    <span className="text-slate-300">•</span>
-                    <a
-                      href={product.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-brand-900"
-                    >
-                      Official Listing
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </>
-                )}
-              </div>
-
-              {/* Official Details Card */}
-              <div className="rounded-2xl border border-slate-200 bg-[#F8FAF8] p-6">
-                <h2 className="font-display text-lg font-bold text-slate-900">
-                  Product Information
-                </h2>
-                <dl className="mt-4 divide-y divide-slate-200/80">
+              {/* Minimal Hairline Specifications Table */}
+              <div className="pt-4">
+                <dl className="divide-y divide-[#E5E7E4] border-t border-[#E5E7E4]">
                   {product.specifications.map((spec) => (
                     <div
                       key={spec.label}
-                      className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex items-center justify-between gap-4 py-3.5 text-[14.5px]"
                     >
-                      <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        {spec.label}
-                      </dt>
-                      <dd className="text-sm font-semibold text-slate-900">{spec.value}</dd>
+                      <dt className="text-[#636A66]">{spec.label}</dt>
+                      <dd className="text-right font-medium text-[#1C1F1D]">{spec.value}</dd>
                     </div>
                   ))}
+                  {product.sourceUrl && (
+                    <div className="flex items-center justify-between gap-4 py-3.5 text-[14.5px]">
+                      <dt className="text-[#636A66]">Reference</dt>
+                      <dd>
+                        <a
+                          href={product.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-[#14533C] hover:underline"
+                        >
+                          Official listing
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </div>
             </div>
@@ -182,94 +156,99 @@ export default function ProductDetail() {
         </div>
       </section>
 
-      {/* 2. OFFICIAL DESCRIPTION & HIGHLIGHTS */}
-      <section className="section-pad">
-        <div className="container-page grid gap-8 lg:grid-cols-12">
-          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8 lg:col-span-7">
-            <h2 className="font-display text-2xl font-bold text-slate-900">Description</h2>
-            <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
+      {/* 2. DESCRIPTION & KEY HIGHLIGHTS — OPEN 2-COLUMN TYPOGRAPHY */}
+      <section className="border-b border-[#E5E7E4] py-16 lg:py-20">
+        <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-7">
+            <h2
+              className="text-2xl font-semibold text-[#141816]"
+              style={{ fontFamily: 'var(--font-editorial)' }}
+            >
+              Overview
+            </h2>
+            <div className="mt-5 whitespace-pre-line text-[16px] leading-[1.72] text-[#2E3431]">
               {product.description}
             </div>
-          </div>
+          </Reveal>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8 lg:col-span-5">
-            <h2 className="font-display text-2xl font-bold text-slate-900">Key Highlights</h2>
+          <Reveal delay={120} className="lg:col-span-5">
+            <h2
+              className="text-2xl font-semibold text-[#141816]"
+              style={{ fontFamily: 'var(--font-editorial)' }}
+            >
+              Key Highlights
+            </h2>
             {product.highlights.length > 0 ? (
-              <ul className="mt-5 space-y-3">
+              <ul className="mt-5 space-y-3.5 border-t border-[#E5E7E4] pt-5 text-[15.5px] leading-[1.65] text-[#2E3431]">
                 {product.highlights.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5 text-sm text-slate-700">
-                    <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-brand-600" />
+                  <li key={point} className="flex items-start gap-3">
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#14533C]" />
                     <span>{point}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                Contact Chimertech to request detailed technical specifications and product
-                documentation for {product.name}.
+              <p className="mt-5 text-[15px] leading-relaxed text-[#444A47]">
+                Contact Chimertech to request detailed technical documentation for {product.name}.
               </p>
             )}
-
-            <Link
-              to={`/contact?type=product&product=${encodeURIComponent(product.name)}`}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800"
-            >
-              Enquire About {product.name}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* 3. RELATED PRODUCTS IN SAME GROUP / CATEGORY */}
-      <section className="border-t border-slate-200 bg-white py-16">
+      {/* 3. RELATED PRODUCTS */}
+      <section className="py-16 lg:py-20">
         <div className="container-page">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">
-                Same Group &amp; Category
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-slate-900">
+          <Reveal>
+            <div className="flex items-end justify-between gap-4 border-b border-[#E5E7E4] pb-4">
+              <h2
+                className="text-2xl font-semibold text-[#141816]"
+                style={{ fontFamily: 'var(--font-editorial)' }}
+              >
                 Related Products
               </h2>
-            </div>
-            <Link
-              to={`/products?category=${product.category}`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 hover:text-brand-950"
-            >
-              More in {product.categoryLabel}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {relatedProducts.map((item) => (
               <Link
-                key={item.slug}
-                to={`/products/${item.slug}`}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAF8] transition hover:border-brand-600/50 hover:bg-white hover:shadow-md"
+                to={`/products?category=${product.category}`}
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#14533C] hover:underline"
               >
-                <div className="flex aspect-[4/3] items-center justify-center border-b border-slate-100 bg-white p-4">
-                  <img
-                    src={item.image}
-                    alt={item.imageAlt}
-                    loading="lazy"
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-700">
-                    {item.group}
-                  </p>
-                  <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold text-slate-900 group-hover:text-brand-900">
-                    {item.name}
-                  </h3>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand-800">
-                    View Details
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
+                View category
+                <ArrowRight className="h-4 w-4" />
               </Link>
+            </div>
+          </Reveal>
+
+          <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {relatedProducts.map((item, idx) => (
+              <Reveal key={item.slug} delay={idx * 150}>
+                <article className="group flex flex-col">
+                  <Link
+                    to={`/products/${item.slug}`}
+                    className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl bg-[#F5F6F4] p-6 transition-colors group-hover:bg-[#ECEFED]"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.imageAlt}
+                      loading="lazy"
+                      className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </Link>
+                  <div className="mt-4">
+                    <Link to={`/products/${item.slug}`}>
+                      <h3 className="line-clamp-2 text-[15px] font-semibold text-[#1C1F1D] group-hover:text-[#14533C]">
+                        {item.name}
+                      </h3>
+                    </Link>
+                    <p className="mt-1 line-clamp-1 text-[13.5px] text-[#5B635E]">{item.summary}</p>
+                    <Link
+                      to={`/products/${item.slug}`}
+                      className="mt-2.5 inline-flex items-center gap-1 text-[13.5px] font-medium text-[#14533C] hover:text-[#0C3828]"
+                    >
+                      View details
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
