@@ -131,8 +131,20 @@ export function CountUp({
 }
 
 // Thin 2.5px emerald scroll progress bar pinned cleanly under the 80px navbar.
+// Also ensures refreshing or entering a page starts cleanly at the top (y = 0).
 export function ScrollProgress() {
   const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const navEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
+    const isReload = navEntry?.type === 'reload';
+    if (isReload || !window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, []);
 
   useEffect(() => {
     let rafId = null;
