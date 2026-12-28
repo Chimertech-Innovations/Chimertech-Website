@@ -1,6 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MILESTONES } from '../data/company';
+
+// Set to true only after your team verifies the screening figures and dates
+const SHOW_FIELD = false;
+const MILESTONES = [['2021', 'Incorporation and mastitis focus'], ['2022–23', 'Field development and product launch activities'], ['2024', 'Commercial expansion'], ['2025–26', 'Connected dairy and Pashu ecosystem']];
+const PURPOSE = [
+  ['Our vision', 'To become a farmer-centric leader in animal health and precision dairy technology, enabling healthier herds and more sustainable farming.'],
+  ['Our mission', 'Develop affordable, accessible and scientifically grounded products, diagnostics, digital intelligence and field services for farmers and veterinary professionals.'],
+];
+const NAV = [['Overview', 'overview'], ['Mission', 'mission'], ['Leadership', 'leadership'], ['Journey', 'journey']];
+const AREAS = [
+  ['Diagnostics', 'Quadmastest, PregKine and rapid test kits.'],
+  ['Animal care', 'Herbal udder care such as Mastoveda and Fine Kine.'],
+  ['Devices', 'Inline monitoring with iQ and NIRAMM.'],
+  ['Services', 'PashuCentral, PashuPartner and PashuX.'],
+];
+const RESEARCH = ['Point-of-care diagnostics', 'Smart dairy sensors', 'Milk intelligence', 'Responsible antimicrobial use', 'Enteric methane research'];
 
 const P = '/images/products/';
 
@@ -15,11 +30,6 @@ const PHOTOS = {
   aishwarya: P + 'Aishwarya Jayachandra.jpg',
 };
 
-const STATS = [
-  ['2021', 'Founded in Chennai, Tamil Nadu'],
-  ['40+ years', 'Collective pharma, IVD and veterinary expertise'],
-  ['One-Health', 'Non-invasive and point-of-care focus'],
-];
 
 const LEADERS = [
   { name: 'Dr. Ragul Paramasivam', role: 'Co-Founder & CEO', bio: 'M.Sc., Ph.D. in Immunology, Monash University, Australia', photo: PHOTOS.ragul },
@@ -91,6 +101,7 @@ const INCUBATORS = [
   ['iit-ropar', 'IIT Ropar'],
   ['iit-kanpur-siic', 'SIIC, IIT Kanpur'],
   ['itnt', 'iTNT Hub'],
+  ['network', 'Partner organisation'],
   ['forge', 'Forge'],
   ['fort', 'FORT'],
   ['nabard', 'NABARD'],
@@ -101,23 +112,7 @@ const INCUBATORS = [
   ['hdfc-parivartan', 'HDFC Bank Parivartan'],
 ];
 
-const VALUES = [
-  ['Our mission', 'Create groundbreaking one-health sustainability innovations and make a positive impact for marginalized and working-class communities at an affordable price.'],
-  ['Our vision', 'A future where early, antibiotic-responsible mastitis screening and precision veterinary care are standard on every dairy farm.'],
-];
-const AREAS = [
-  ['Diagnostics', 'Quadmastest, PregKine and rapid test kits.'],
-  ['Animal care', 'Herbal udder care such as Mastoveda and Fine Kine.'],
-  ['Devices', 'Inline monitoring with iQ and NIRAMM.'],
-  ['Services', 'PashuCentral, PashuPartner and PashuX.'],
-];
-const NAV = [['Overview', 'overview'], ['Mission', 'mission'], ['Leadership', 'leadership'], ['Journey', 'journey']];
 const H = 'font-display text-3xl font-bold tracking-tight text-slate-900';
-const FOCUS = [
-  ['One-Health and AMR', 'Animal, human and environmental health are connected. Early screening supports responsible antibiotic use and helps reduce antimicrobial resistance (AMR).'],
-  ['Research and development', 'We focus on rapid, non-invasive, point-of-care theragnostics that combine veterinary science, biotechnology and bioelectronics.'],
-  ['Impact on dairy farmers', 'Affordable, easy-to-use tools help farmers detect health problems early, protect milk yield and strengthen their livelihoods.'],
-];
 
 function LogoGrid({ title, items, onSelect }) {
   return (
@@ -166,6 +161,7 @@ function LogoPopup({ logo: [file, name], onClose }) {
 
 export default function About() {
   const [logo, setLogo] = useState(null);
+
   const page = useRef(null);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -185,72 +181,65 @@ export default function About() {
         <img src="/images/slides/team.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-black/55" />
         <div className="container-page max-w-4xl">
-          <h1 className="font-display text-4xl font-bold tracking-tight lg:text-5xl">Engineering One-Health innovations from Chennai</h1>
-          <p className="mt-4 text-lg text-emerald-50">Founded in 2021, Chimertech Private Limited develops accessible animal healthcare, diagnostics and dairy technology for farmers and veterinarians.</p>
+          <h1 className="font-display text-4xl font-bold tracking-tight lg:text-5xl">Better animal health. Better livelihoods.</h1>
+          <p className="mt-4 text-lg text-emerald-50">Chimertech is a science-led livestock-health and dairy-technology company working towards One Health sustainability.</p>
         </div>
       </section>
 
       <nav aria-label="About sections" className="border-b border-slate-200">
         <div className="container-page flex gap-8 overflow-x-auto py-4">
-          {NAV.map(([label, id]) => (
-            <a key={id} href={`#${id}`} className="text-sm font-semibold text-slate-600 hover:text-brand-900">{label}</a>
-          ))}
+          {NAV.map(([label, id]) => <a key={id} href={`#${id}`} className="text-sm font-semibold text-slate-600">{label}</a>)}
         </div>
       </nav>
 
-      <section id="overview" className="scroll-mt-24 py-20">
-        <div className="container-page">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div>
-              <h2 className="font-display text-4xl font-bold tracking-tight text-slate-900">Who we are</h2>
-              <p className="mt-5 text-lg leading-relaxed text-slate-600">Chimertech was founded in Chennai in 2021. We bring pharma, diagnostics and veterinary experience together to make animal healthcare practical for the people who look after cattle every day.</p>
-              <p className="mt-4 text-lg leading-relaxed text-slate-600">Our work spans point-of-care diagnostics, herbal care and a connected dairy ecosystem.</p>
-            </div>
-            <img src="/images/slides/team-talk.jpg" alt="A speaker addressing the Chimertech team" className="mx-auto max-h-[560px] w-auto max-w-full rounded-3xl" />
+      <section id="overview" className="container-page scroll-mt-24 py-20">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <h2 className={H}>Who we are</h2>
+            <p className="mt-5 text-lg leading-relaxed text-slate-600">Chimertech Private Limited was incorporated on 6 December 2021 in India. We bring together research, animal health, biotechnology, engineering and digital technology to build practical solutions for livestock communities.</p>
           </div>
-          <dl className="mt-16 grid gap-8 border-y border-slate-200 py-8 sm:grid-cols-3">
-            {STATS.map(([value, label]) => (
-              <div key={value}>
-                <dt className="font-display text-4xl font-bold text-brand-900">{value}</dt>
-                <dd className="mt-1 text-slate-600">{label}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_2fr]">
-            <h2 className="font-display text-4xl font-bold tracking-tight text-slate-900">Our R&D story</h2>
-            <div className="divide-y divide-slate-200">
-              {FOCUS.map(([title, text]) => (
-                <div key={title} className="py-6 first:pt-0">
-                  <h3 className="font-display text-2xl font-bold text-slate-900">{title}</h3>
-                  <p className="mt-2 text-lg leading-relaxed text-slate-600">{text}</p>
-                </div>
-              ))}
+          <img src="/images/slides/team-talk.jpg" alt="A speaker addressing the Chimertech team" className="mx-auto max-h-[520px] rounded-3xl" />
+        </div>
+        <div id="mission" className="mt-20 grid scroll-mt-24 gap-10 md:grid-cols-2">
+          {PURPOSE.map(([title, text]) => (
+            <div key={title} className="border-t-2 border-brand-900 pt-5">
+              <h2 className={H}>{title}</h2>
+              <p className="mt-3 text-lg text-slate-600">{text}</p>
             </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      <section id="mission" className="scroll-mt-24 bg-brand-950 py-20 text-white">
-        <div className="container-page">
-          <div className="grid gap-12 lg:grid-cols-2">
-            {VALUES.map(([title, text]) => (
-              <div key={title} className="border-l-4 border-emerald-400 pl-6">
-                <h2 className="text-lg font-bold text-emerald-300">{title}</h2>
-                <p className="mt-3 font-display text-2xl font-bold leading-snug">{text}</p>
-              </div>
-            ))}
+      <section className="bg-brand-50 py-20">
+        <div className="container-page grid gap-12 lg:grid-cols-2">
+          <div>
+            <h2 className={H}>Research &amp; One Health</h2>
+            <p className="mt-4 text-lg text-slate-600">Animal, human and environmental health are connected. Finding disease early in cattle supports responsible antimicrobial use, and methane research looks at the environmental side of dairying.</p>
           </div>
-          <h2 className="mt-16 font-display text-3xl font-bold">What we do</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {AREAS.map(([title, text]) => (
-              <div key={title} className="rounded-2xl bg-white/10 p-6">
-                <h3 className="text-xl font-bold">{title}</h3>
-                <p className="mt-2 text-emerald-100">{text}</p>
-              </div>
-            ))}
-          </div>
+          <ul className="divide-y divide-brand-900/20">
+            {RESEARCH.map((name) => <li key={name} className="py-4 text-xl font-bold">{name}</li>)}
+          </ul>
         </div>
       </section>
+
+      <section className="container-page py-20">
+        <h2 className={H}>What we do</h2>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {AREAS.map(([title, text]) => (
+            <div key={title} className="border-t-2 border-brand-900 pt-4">
+              <h3 className="text-xl font-bold">{title}</h3>
+              <p className="mt-2 text-slate-600">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {SHOW_FIELD && (
+        <section className="container-page py-20">
+          <h2 className={H}>Our field impact</h2>
+          <p className="mt-4 text-lg text-slate-600">A village screening project reached 521 farmers across 11 villages, with 1,702 cattle screened.</p>
+        </section>
+      )}
 
       <section id="leadership" className="bg-brand-50 py-12">
         <div className="container-page">
@@ -285,11 +274,10 @@ export default function About() {
         <div className="container-page">
           <h2 id="journey" className={`${H} scroll-mt-24`}>Our journey</h2>
           <ol className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {MILESTONES.map((m) => (
-              <li key={m.year} className="border-l-2 border-brand-800 pl-4">
-                <p className="font-bold text-brand-800">{m.year}</p>
-                <h3 className="mt-1 font-bold text-slate-900">{m.title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{m.description}</p>
+            {MILESTONES.map(([year, text]) => (
+              <li key={year} className="border-l-2 border-brand-800 pl-4">
+                <p className="font-bold text-brand-800">{year}</p>
+                <p className="mt-1 text-slate-900">{text}</p>
               </li>
             ))}
           </ol>
@@ -308,9 +296,18 @@ export default function About() {
         </div>
       </section>
 
-      <section className="bg-brand-950 py-10 text-center text-white">
-        <h2 className="font-display text-2xl font-bold">Partner with Chimertech</h2>
-        <Link to="/contact" className="mt-4 inline-block rounded-md bg-white px-6 py-3 font-semibold text-brand-950">Contact us</Link>
+      <section className="bg-brand-950 py-16 text-white">
+        <div className="container-page grid gap-8 lg:grid-cols-2">
+          <div>
+            <h2 className="font-display text-3xl font-bold">Contact and corporate information</h2>
+            <p className="mt-4">Chimertech Private Limited<br />CIN: U72900TN2021PTC148404<br />Tamil Nadu, India</p>
+          </div>
+          <div className="space-y-2">
+            <p>Research: <a href="mailto:research@chimertech.com" className="underline">research@chimertech.com</a></p>
+            <p>Sales: <a href="mailto:sales@chimertech.com" className="underline">sales@chimertech.com</a></p>
+            <Link to="/contact" className="mt-4 inline-block rounded-full bg-white px-6 py-3 font-semibold text-brand-950">Partner with us</Link>
+          </div>
+        </div>
       </section>
     </div>
   );
