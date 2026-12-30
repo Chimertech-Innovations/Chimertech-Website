@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowDown,
@@ -12,7 +12,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { BackToTop, ScrollProgress } from '../components/Reveal';
+import Reveal, { BackToTop, ScrollProgress } from '../components/Reveal';
 import { PRODUCT_CATEGORIES, PRODUCTS } from '../data/products';
 
 // Products & Official Subcategory Page
@@ -38,6 +38,233 @@ function getProductImage(product) {
   return product.slug === 'quadmastest'
     ? '/images/technology/quadmastest-cutout.webp'
     : product.image;
+}
+
+// 3D Perspective Coverflow Stage with endless circular mouse-wheel scrolling & slow auto-glide.
+// - Card 07 forward wraps to Card 01; Card 01 backward wraps to Card 07.
+// - Transparent stage & frosted glass cards floating over the page background.
+// - Real pure-white product photos, full category description & available subcategories on each card.
+function CategoryCoverflowStage({ categories, onOpenCategory }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const stageRef = useRef(null);
+  const wheelLockRef = useRef(0);
+  const dragStartXRef = useRef(null);
+  const activeIdxRef = useRef(0);
+  activeIdxRef.current = activeIdx;
+
+  const totalCats = categories.length;
+
+  function goTo(idx) {
+    const wrapped = (idx + totalCats) % totalCats;
+    setActiveIdx(wrapped);
+  }
+
+  // Slow continuous auto-advance one card at a time (01 → 02 → ... → 07 → 01),
+  // pausing gently whenever the user hovers or touches the carousel.
+  useEffect(() => {
+    if (paused || totalCats <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveIdx((cur) => (cur + 1) % totalCats);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [paused, totalCats]);
+
+  // Native non-passive wheel listener with true endless circular wrap-around:
+  // Card 07 forward → Card 01, Card 01 backward → Card 07.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const handleWheel = (e) => {
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      const dominant = absX > absY ? e.deltaX : e.deltaY;
+      if (Math.abs(dominant) < 6) return;
+
+      e.preventDefault();
+      const now = Date.now();
+      if (now - wheelLockRef.current < 320) return;
+      wheelLockRef.current = now;
+
+      const cur = activeIdxRef.current;
+      const goingNext = dominant > 0;
+      const next = goingNext
+        ? (cur + 1) % totalCats
+        : (cur - 1 + totalCats) % totalCats;
+
+      setActiveIdx(next);
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [totalCats]);
+
+  function onPointerDown(e) {
+    dragStartXRef.current = e.clientX;
+  }
+
+  function onPointerUp(e) {
+    if (dragStartXRef.current === null) return;
+    const dx = e.clientX - dragStartXRef.current;
+    dragStartXRef.current = null;
+    if (Math.abs(dx) > 48) {
+      if (dx < 0) goTo(activeIdx + 1);
+      else goTo(activeIdx - 1);
+    }
+  }
+
+  function onKeyDown(e) {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(activeIdx + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(activeIdx - 1);
+    }
+  }
+
+  return (
+    <Reveal>
+      <div
+        className="space-y-6"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
+      >
+        {/* Top 3D Perspective Stage — Transparent wrapper floating directly over page background */}
+        <div
+          ref={stageRef}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            dragStartXRef.current = null;
+          }}
+          aria-label="3D category coverflow carousel"
+          className="relative overflow-hidden bg-transparent px-1 py-0 focus:outline-none sm:px-4"
+        >
+          {/* 3D Perspective Track — Maximized width & height to fill one single frame cleanly */}
+          <div className="coverflow-stage relative mx-auto flex h-[458px] w-full max-w-[1400px] select-none items-center justify-center sm:h-[472px]">
+            {categories.map((cat, i) => {
+              let offset = i - activeIdx;
+              if (offset > totalCats / 2) offset -= totalCats;
+              if (offset < -totalCats / 2) offset += totalCats;
+              const abs = Math.abs(offset);
+              const visible = abs <= 2;
+
+              const txDesktop = offset * 355;
+              const tz = -abs * 165;
+              const ry = offset * -22;
+              const sc = abs === 0 ? 1 : abs === 1 ? 0.82 : 0.66;
+              const op = !visible ? 0 : abs === 0 ? 1 : abs === 1 ? 0.8 : 0.42;
+              const z = 40 - abs * 10;
+              const isAct = abs === 0;
+              const num = String(i + 1).padStart(2, '0');
+
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    if (isAct) onOpenCategory(cat.id);
+                    else goTo(i);
+                  }}
+                  style={{
+                    transform: `translateX(${txDesktop}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${sc})`,
+                    opacity: op,
+                    zIndex: z,
+                    pointerEvents: visible ? 'auto' : 'none',
+                  }}
+                  className={`coverflow-card group absolute flex h-[446px] w-[330px] flex-col overflow-hidden rounded-2xl border text-left text-white sm:h-[462px] sm:w-[490px] lg:w-[560px] ${
+                    isAct
+                      ? 'border-[#9EE2C3]/65 bg-gradient-to-br from-[#041A12] via-[#062319] to-[#0B4F3A] shadow-[0_26px_58px_rgba(4,26,18,0.44)]'
+                      : 'border-[#0B4F3A]/60 bg-gradient-to-br from-[#041A12]/92 via-[#062319]/90 to-[#0B4F3A]/86 shadow-[0_14px_34px_rgba(4,26,18,0.22)] hover:border-[#9EE2C3]/60'
+                  }`}
+                >
+                  {/* Larger commanding pure-white studio image zone */}
+                  <div className="relative flex h-[215px] w-full items-center justify-center overflow-hidden bg-white p-2 sm:h-[234px]">
+                    <span className="absolute left-3.5 top-3.5 z-10 rounded-full bg-[#EAF4EF] px-2.5 py-0.5 text-[11.5px] font-extrabold tabular-nums text-[#0B4F3A]">
+                      {num}
+                    </span>
+                    <span className="absolute right-3.5 top-3.5 z-10 rounded-full bg-[#EAF4EF] px-2.5 py-0.5 text-[11px] font-bold text-[#0B4F3A]">
+                      {cat.count} products
+                    </span>
+                    <img
+                      src={cat.heroImage}
+                      alt={cat.label}
+                      loading="lazy"
+                      draggable={false}
+                      className="h-[96%] max-h-[222px] w-auto max-w-[96%] object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]"
+                    />
+                  </div>
+
+                  {/* Card Body: Name + About Info + Available Subcategories */}
+                  <div className="flex flex-1 flex-col justify-between px-4 py-3.5 sm:px-5 sm:py-4">
+                    <div>
+                      <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#9EE2C3]">
+                        {cat.shopRef}
+                      </p>
+                      <h3
+                        className="mt-0.5 line-clamp-1 text-[20px] font-extrabold leading-snug text-white sm:text-[22px]"
+                        style={{ fontFamily: 'var(--font-editorial)' }}
+                      >
+                        {cat.label}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-[12.5px] leading-[1.45] text-[#E2EFE9] sm:text-[13px]">
+                        {cat.description}
+                      </p>
+
+                      {/* Available Subcategories right on the moving card */}
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {cat.subGroups.slice(0, 4).map((sub) => (
+                          <span
+                            key={sub.name}
+                            className="rounded-md border border-white/25 bg-white/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#ECFDF5]"
+                          >
+                            {sub.name} · {sub.count}
+                          </span>
+                        ))}
+                        {cat.subGroups.length > 4 && (
+                          <span className="rounded-md bg-[#9EE2C3] px-2 py-0.5 text-[10.5px] font-bold text-[#041A12]">
+                            +{cat.subGroups.length - 4} more
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between border-t border-white/15 pt-2 text-[12px] font-bold text-[#9EE2C3]">
+                      <span>
+                        {cat.subGroups.length}{' '}
+                        {cat.subGroups.length === 1 ? 'subcategory' : 'subcategories'}
+                      </span>
+                      <span>{isAct ? 'Click to Explore →' : 'Click to Center →'}</span>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Small animated mouse-scroll indicator + compact slide counter kept cleanly inside frame */}
+          <div className="flex items-center justify-center gap-2.5 pt-0.5">
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-[16px] items-start justify-center rounded-full border-2 border-[#0B4F3A] bg-white/80 pt-0.5 backdrop-blur-sm"
+            >
+              <span className="mouse-wheel-dot h-1.5 w-1 rounded-full bg-[#0B4F3A]" />
+            </span>
+            <span className="rounded-full border border-[#0B4F3A]/25 bg-white/80 px-3 py-0.5 text-[12px] font-extrabold tabular-nums text-[#0B4F3A] backdrop-blur-sm">
+              {String(activeIdx + 1).padStart(2, '0')} / {String(totalCats).padStart(2, '0')}
+            </span>
+          </div>
+        </div>
+      </div>
+    </Reveal>
+  );
 }
 
 // Single clean full-width frame per product (NO inner border box around the image!)
@@ -123,6 +350,7 @@ export default function Products() {
         shopRef: SHOP_CATEGORY_MAP[cat.id] || cat.label,
         count: items.length,
         subGroups,
+        featuredProducts: items.slice(0, 4).map((x) => ({ slug: x.slug, name: x.name })),
         heroImage:
           cat.id === 'mastitis-udder-care'
             ? '/images/technology/quadmastest-cutout.webp'
@@ -259,7 +487,7 @@ export default function Products() {
             backgroundAttachment: 'fixed',
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#EFF5F1]/36 via-[#F4F8F6]/26 to-[#DDE7E1]/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F4F8F6]/44 via-[#F6F9F7]/36 to-[#E5EDE9]/48" />
       </div>
 
       <ScrollProgress />
@@ -274,7 +502,7 @@ export default function Products() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#041A12]/90 via-[#06261B]/72 to-[#06261B]/35"
+          className="absolute inset-0 bg-gradient-to-r from-[#041A12]/92 via-[#072B1E]/76 to-[#0B4F3A]/35"
         />
 
         <div className="relative mx-auto w-full max-w-[1380px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
@@ -381,16 +609,16 @@ export default function Products() {
       <div id="catalogue-main" className="scroll-mt-[80px] bg-white/15">
         {isDirectoryMode ? (
           /* 2A. OUR PRODUCT CATEGORIES — ONE BIG SINGLE FRAME PER CATEGORY */
-          <section className="mx-auto w-full max-w-[1380px] bg-transparent px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#DFE6E2] pb-5">
+          <section className="mx-auto flex min-h-[calc(100vh-80px)] w-full max-w-[1440px] flex-col justify-center bg-transparent px-4 py-1 sm:px-6 lg:px-8 lg:py-1.5">
+            <div className="mb-1 flex flex-wrap items-end justify-between gap-3 border-b border-[#DFE6E2] pb-1.5">
               <div>
                 <h2
-                  className="text-3xl font-extrabold tracking-[-0.02em] text-[#0B4F3A] sm:text-4xl"
+                  className="text-2xl font-extrabold tracking-[-0.02em] text-[#0B4F3A] sm:text-3xl lg:text-[2.15rem]"
                   style={{ fontFamily: 'var(--font-editorial)' }}
                 >
                   Our Product Categories
                 </h2>
-                <p className="mt-2 text-[16px] text-[#475569]">
+                <p className="mt-0.5 text-[14.5px] font-medium text-black sm:text-[15.5px]">
                   Select any category or subcategory below to view detailed specifications and
                   enquire directly.
                 </p>
@@ -404,89 +632,10 @@ export default function Products() {
               </button>
             </div>
 
-            <div className="space-y-8">
-              {categoryDirectory.map((cat) => (
-                <article
-                  key={cat.id}
-                  className="group grid w-full items-stretch overflow-hidden rounded-2xl border border-[#DCE5E0] bg-white shadow-[0_6px_24px_rgba(11,79,58,0.05)] transition-all duration-300 hover:border-[#0B4F3A]/45 hover:shadow-[0_14px_38px_rgba(11,79,58,0.1)] md:grid-cols-12"
-                >
-                    {/* Single clean white image area — NO inner box border */}
-                    <button
-                      type="button"
-                      onClick={() => openCategory(cat.id)}
-                      className="flex h-64 w-full items-center justify-center bg-white p-8 md:col-span-4 md:h-auto md:min-h-[320px]"
-                    >
-                      <img
-                        src={cat.heroImage}
-                        alt={cat.label}
-                        loading="lazy"
-                        className="max-h-60 max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.1] group-active:scale-[1.06]"
-                      />
-                    </button>
-
-                    <div className="flex flex-col justify-between p-7 sm:p-10 md:col-span-8">
-                      <div>
-                        <p className="text-[12px] font-semibold uppercase tracking-[0.07em] text-[#64748B]">
-                          chimertech.shop · {cat.shopRef}
-                        </p>
-                        <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-3">
-                          <button
-                            type="button"
-                            onClick={() => openCategory(cat.id)}
-                            className="text-left"
-                          >
-                            <h3
-                              className="origin-left text-2xl font-extrabold tracking-[-0.02em] text-[#0F172A] transition-all duration-200 hover:scale-[1.03] hover:text-[#0B4F3A] group-hover:text-[#0B4F3A] sm:text-3xl"
-                              style={{ fontFamily: 'var(--font-editorial)' }}
-                            >
-                              {cat.label}
-                            </h3>
-                          </button>
-                          <span className="rounded-full bg-[#EAF4EF] px-3.5 py-1 text-[13px] font-bold text-[#0B4F3A]">
-                            {cat.count} products
-                          </span>
-                        </div>
-
-                        <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-[#475569]">
-                          {cat.description}
-                        </p>
-
-                        <div className="mt-6 grid gap-x-8 gap-y-1 border-t border-[#E5EAE7] pt-5 sm:grid-cols-2">
-                          {cat.subGroups.map((sub) => (
-                            <button
-                              key={sub.name}
-                              type="button"
-                              onClick={() => openCategory(cat.id, sub.name)}
-                              className="group/sub flex items-center justify-between gap-3 rounded-md px-2.5 py-2.5 text-left text-[15px] font-medium text-[#1E293B] transition-all duration-200 hover:scale-[1.02] hover:bg-[#EAF4EF] hover:text-[#0B4F3A] active:bg-[#0B4F3A] active:text-white"
-                            >
-                              <span className="leading-snug">{sub.name}</span>
-                              <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-bold tabular-nums text-[#0B4F3A] group-active/sub:text-white">
-                                {sub.count}
-                                <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover/sub:translate-x-0.5" />
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="mt-7 flex items-center justify-between border-t border-[#E5EAE7] pt-5">
-                        <button
-                          type="button"
-                          onClick={() => openCategory(cat.id)}
-                          className="inline-flex items-center gap-2 rounded-md bg-[#0B4F3A] px-6 py-2.5 text-[14.5px] font-bold text-white transition-all duration-200 hover:scale-[1.04] hover:bg-[#073326] active:scale-[0.98]"
-                        >
-                          Explore {cat.label}
-                          <ArrowRight className="h-4 w-4" />
-                        </button>
-                        <span className="text-[13px] font-semibold text-[#64748B]">
-                          {cat.subGroups.length}{' '}
-                          {cat.subGroups.length === 1 ? 'subcategory' : 'subcategories'}
-                        </span>
-                      </div>
-                    </div>
-                  </article>
-              ))}
-            </div>
+            <CategoryCoverflowStage
+              categories={categoryDirectory}
+              onOpenCategory={openCategory}
+            />
           </section>
         ) : (
           /* 2B. SUBCATEGORY / CATEGORY / ALL PRODUCTS VIEW */
