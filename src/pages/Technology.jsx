@@ -1,21 +1,141 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ExternalLink } from 'lucide-react';
-import Reveal, { BackToTop, CountUp, ScrollProgress } from '../components/Reveal';
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import Reveal, { BackToTop, ScrollProgress } from '../components/Reveal';
 
-// Technology Page — Bold Enterprise Magazine & Interactive IoT Showcase Layout
-// Inspired by Halter, Mastatest, Afimilk, Labby Inc., Lely & Datamars Livestock.
-// Owner: Tarakesh (Product and technology presentation)
-// Preserves all verified official Chimertech technologies, copy & imagery verbatim.
+// Technology Page
+// Full-frame AI hero background (Quadmastest card removed), single full-line Our Focus,
+// plain white image backgrounds + hover/active zoom everywhere, full-width sliding carousel
+// for Working Principle, Quadmastest/Pro & specs moved UNDER Quarter-Wise Data, headings
+// placed ABOVE images, Google Play & Onboarding color-change hovers, interactive zoom+green
+// hover cards on Farm-Level Benefits, AI background + hover effects on AMR banner.
+// Works seamlessly on desktop hover AND mobile tap (active: states).
 
-const HERO_FACTS = [
-  { end: 200000, separator: true, label: 'SC/mL threshold' },
-  { end: 10, suffix: ' sec', label: 'On-farm result' },
-  { end: 98.6, decimals: 1, suffix: '%', label: 'Accuracy' },
-  { text: 'Zero', label: 'Reagents required' },
+const HERO_SPECS = [
+  { key: 'threshold', target: 200000, duration: 950, label: 'SC/mL threshold', format: (n) => Math.round(n).toLocaleString('en-US') },
+  { key: 'time', target: 10, duration: 700, label: 'On-farm result', format: (n) => `~${Math.round(n)} sec` },
+  { key: 'accuracy', target: 98.6, duration: 850, label: 'Detection accuracy', format: (n) => `${n.toFixed(1)}%` },
+  { key: 'reagents', target: null, duration: 400, label: 'Chemical reagents', finalText: 'None' },
 ];
 
-const MASTITIS_SOLUTIONS = [
+function smoothScrollToSection(id, duration = 1100, offset = 128) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  const startY = window.scrollY || window.pageYOffset;
+  const targetY = Math.max(0, target.getBoundingClientRect().top + startY - offset);
+  const distance = targetY - startY;
+  let startTime = null;
+
+  const easeInOutCubic = (t) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const step = (timestamp) => {
+    if (startTime === null) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+    if (progress < 1) requestAnimationFrame(step);
+  };
+
+  requestAnimationFrame(step);
+}
+
+function SequentialHeroSpecs() {
+  const [stepIdx, setStepIdx] = useState(-1);
+  const [values, setValues] = useState(() => HERO_SPECS.map(() => 0));
+
+  useEffect(() => {
+    let rafId = 0;
+    let timeoutId = 0;
+    let cancelled = false;
+
+    const runStep = (idx) => {
+      if (cancelled || idx >= HERO_SPECS.length) return;
+      setStepIdx(idx);
+      const spec = HERO_SPECS[idx];
+
+      if (spec.target === null) {
+        timeoutId = window.setTimeout(() => {
+          if (!cancelled) setStepIdx(HERO_SPECS.length);
+        }, spec.duration);
+        return;
+      }
+
+      const start = performance.now();
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+      const tick = (now) => {
+        if (cancelled) return;
+        const t = Math.min((now - start) / spec.duration, 1);
+        const current = spec.target * easeOutCubic(t);
+        setValues((prev) => {
+          const next = [...prev];
+          next[idx] = current;
+          return next;
+        });
+        if (t < 1) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          timeoutId = window.setTimeout(() => runStep(idx + 1), 160);
+        }
+      };
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    timeoutId = window.setTimeout(() => runStep(0), 220);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      clearTimeout(timeoutId);
+    };
+  }, []);
+
+  return (
+    <dl className="mt-7 grid max-w-4xl grid-cols-2 gap-6 border-t border-white/25 pt-5 sm:mt-8 sm:grid-cols-4 sm:gap-8 sm:pt-6">
+      {HERO_SPECS.map((s, idx) => {
+        const started = stepIdx >= idx;
+        const display =
+          s.target === null
+            ? started
+              ? s.finalText
+              : '—'
+            : started
+              ? s.format(values[idx])
+              : s.format(0);
+        return (
+          <div
+            key={s.label}
+            className={`transition-all duration-500 hover:scale-[1.06] active:scale-[1.03] ${
+              started ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-35'
+            }`}
+          >
+            <dd
+              className="text-3xl font-extrabold tracking-[-0.02em] text-white tabular-nums"
+              style={{ fontFamily: 'var(--font-editorial)' }}
+            >
+              {display}
+            </dd>
+            <dt className="mt-1 text-[13.5px] text-[#C8DDD3]">{s.label}</dt>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+const SECTION_NAV = [
+  { label: 'Overview', href: '#overview' },
+  { label: 'Our Focus', href: '#focus' },
+  { label: 'Working Principle', href: '#principle' },
+  { label: 'Quarter-Wise Data', href: '#telemetry' },
+  { label: 'IoT & AI Systems', href: '#iot-systems' },
+  { label: 'iHerd Platform', href: '#iherd' },
+  { label: 'Farm Impact', href: '#impact' },
+];
+
+const MASTITIS_CONTINUUM = [
   {
     step: '01',
     stage: 'Prevention',
@@ -43,24 +163,91 @@ const MASTITIS_SOLUTIONS = [
   },
 ];
 
-const MASTITIS_STATUS_LEVELS = [
+const WORKING_SLIDES = [
   {
-    status: 'Normal',
-    dot: 'bg-emerald-400 text-emerald-400',
-    description:
-      'Healthy udder with no signs of mastitis. Continue routine milking and regular monitoring.',
+    num: '01',
+    tag: 'Stage One · Physiology',
+    title: 'Physiological Ion Shift',
+    text: 'Subclinical inflammation compromises the blood–milk barrier before visible milk clots form, increasing sodium and chloride ion concentration inside the affected udder quarter.',
+    highlight: 'Detected silently before clinical clots appear',
   },
   {
+    num: '02',
+    tag: 'Stage Two · Sensing',
+    title: 'Electrical Conductivity & Temperature Sensing',
+    text: 'Dual bioelectronic sensors evaluate electrical conductivity (EC) and milk temperature directly from a small sample with zero chemical reagents, liquid buffers, or test strips.',
+    highlight: 'Zero recurring consumables required',
+  },
+  {
+    num: '03',
+    tag: 'Stage Three · Isolation',
+    title: 'Quarter-by-Quarter Comparison',
+    text: 'Each quarter—Front Left (FL), Front Right (FR), Back Left (BL), and Back Right (BR)—is assessed independently to isolate infection accurately without discarding healthy milk.',
+    highlight: 'FL · FR · BL · BR independent profiling',
+  },
+  {
+    num: '04',
+    tag: 'Stage Four · Sync',
+    title: 'Field Readout & Cloud Profile Sync',
+    text: 'Readings display within roughly 10 seconds (with wireless thermal printing on Quadmastest Pro) and sync directly to individual cattle profiles inside the iHerd mobile app.',
+    highlight: '~10 sec readout · iHerd connected',
+  },
+];
+
+// Official example telemetry readings published on chimertech.com/chimertechiotchimertech
+const QUARTER_READINGS = [
+  {
+    code: 'FL',
+    name: 'Front Left',
+    ec: '6.8 mS/cm',
+    temp: '34.2 °C',
     status: 'Subclinical',
-    dot: 'bg-amber-400 text-amber-400',
+    statusStyle: 'border-amber-300 bg-amber-50 text-amber-900',
+    tileBorder: 'border-amber-500',
+    tileBar: 'bg-amber-500',
     description:
       'Early-stage mastitis with no visible symptoms. Detect early to prevent milk loss and disease progression.',
+    action: 'Flag quarter in iHerd and initiate preventive hygiene and herbal intervention.',
   },
   {
+    code: 'FR',
+    name: 'Front Right',
+    ec: '12.8 mS/cm',
+    temp: '34.2 °C',
     status: 'Clinical',
-    dot: 'bg-rose-400 text-rose-400',
+    statusStyle: 'border-red-300 bg-red-50 text-red-900',
+    tileBorder: 'border-red-600',
+    tileBar: 'bg-red-600',
     description:
       'Active mastitis requiring immediate attention. Visible symptoms are present and prompt treatment is recommended.',
+    action:
+      'Initiate immediate veterinary consultation via iHerd / PashuPartner and isolate affected yield.',
+  },
+  {
+    code: 'BL',
+    name: 'Back Left',
+    ec: '3.2 mS/cm',
+    temp: '34.2 °C',
+    status: 'Normal',
+    statusStyle: 'border-[#A7D7C1] bg-[#ECF8F2] text-[#0B4F3A]',
+    tileBorder: 'border-[#0B4F3A]',
+    tileBar: 'bg-[#0B4F3A]',
+    description:
+      'Healthy udder with no signs of mastitis. Continue routine milking and regular monitoring.',
+    action: 'Continue routine milking and maintain longitudinal baseline records.',
+  },
+  {
+    code: 'BR',
+    name: 'Back Right',
+    ec: '6.8 mS/cm',
+    temp: '34.2 °C',
+    status: 'Subclinical',
+    statusStyle: 'border-amber-300 bg-amber-50 text-amber-900',
+    tileBorder: 'border-amber-500',
+    tileBar: 'bg-amber-500',
+    description:
+      'Early-stage mastitis with no visible symptoms. Detect early to prevent milk loss and disease progression.',
+    action: 'Track conductivity across consecutive milkings and apply post-milking teat sealing.',
   },
 ];
 
@@ -68,23 +255,32 @@ const IOT_TABS = [
   {
     id: 'quadmastest-iq',
     label: 'QuadMastest iQ',
-    eyebrow: 'Smart Quarter-Wise Testing',
-    title: 'Smart mastitis detection, connected to your mobile.',
+    heading: 'Smart mastitis detection, connected to your mobile.',
     description:
       'Connect QuadMastest iQ directly with the iHerd app to monitor udder health in real time. View quarter-wise electrical conductivity (EC), temperature, mastitis status, and complete test history instantly from your smartphone—whether you’re on the farm or anywhere else.',
-    quarters: 'Front Left · Front Right · Back Left · Back Right',
-    ctaLabel: 'Explore Quadmastest',
+    specs: [
+      ['Mode', 'Handheld quarter-wise diagnostic'],
+      ['Metrics', 'Electrical conductivity (EC) & temperature'],
+      ['Output', 'Normal / Subclinical / Clinical classification'],
+      ['Connectivity', 'Direct sync to animal profile in iHerd'],
+    ],
+    ctaLabel: 'View Quadmastest',
     ctaTo: '/products/quadmastest',
     mode: 'phones',
   },
   {
     id: 'inline-detection',
     label: 'Inline Detection',
-    eyebrow: 'Every Milking',
-    title: 'Inline mastitis detection, every milking.',
+    heading: 'Inline mastitis detection, every milking.',
     description:
       'Automatic mastitis monitoring during milking with real-time animal-wise alerts, enabling automated data capture and farm analytics for better productivity and decision-making.',
-    ctaLabel: 'Enquire about IoT systems',
+    specs: [
+      ['Mode', 'Inline parlor / milking cluster monitoring'],
+      ['Alerts', 'Automated animal-wise alerts during milking'],
+      ['Data', 'Continuous automated farm analytics'],
+      ['Target', 'Commercial dairy farms & parlors'],
+    ],
+    ctaLabel: 'Enquire about Inline IoT',
     ctaTo: '/contact?type=demo&subject=Inline+Mastitis+Detection',
     image: '/images/technology/inline-iq-cluster.webp',
     alt: 'Chimertech inline iQ mastitis detection milking cluster',
@@ -93,249 +289,234 @@ const IOT_TABS = [
   {
     id: 'ai-milk',
     label: 'AI Milk Analysis',
-    eyebrow: 'Inline Intelligence',
-    title: 'AI-powered inline milk analysis.',
+    heading: 'AI-powered inline milk analysis.',
     description:
       'One connected IoT ecosystem for smarter dairy farming—combining smart quarter-wise mastitis testing connected directly to every animal’s iHerd profile with AI-powered inline milk analysis for instant quality, composition, and health insights.',
-    ctaLabel: 'Request technical demo',
+    specs: [
+      ['Mode', 'AI-powered inline composition & quality analysis'],
+      ['Insights', 'Instant quality, composition & health metrics'],
+      ['Integration', 'Connected with iHerd & farm dashboard'],
+      ['Target', 'Dairy farms, processors & cooperatives'],
+    ],
+    ctaLabel: 'Request Technical Demo',
     ctaTo: '/contact?type=demo&subject=AI+Inline+Milk+Analysis',
     image: '/images/technology/ai-inline-milk-analysis.webp',
-    alt: 'Chimertech AI-powered inline milk analysis milking system with dashboard',
+    alt: 'Chimertech AI-powered inline milk analysis system',
     mode: 'single',
   },
 ];
 
-const IHERD_POSTERS = [
+const PIPELINE = [
+  { step: '01', name: 'Sample / Milking', desc: 'Quarter sample or inline parlor flow' },
+  { step: '02', name: 'Hardware Sensing', desc: 'Quadmastest / Inline iQ cluster' },
+  { step: '03', name: 'PashuX Analytics', desc: 'AI-assisted quality & trend insights' },
+  { step: '04', name: 'PashuPartner Sync', desc: 'Field worker & vet coordination' },
+  { step: '05', name: 'iHerd Decision', desc: 'Farmer & veterinarian action' },
+];
+
+const IHERD_ROLES = [
   {
-    role: 'For Farmers',
+    id: 'farmers',
+    label: 'Farmers',
     title: 'Everything Your Dairy Farm Needs, All in One App',
     image: '/images/technology/iherd-farmer-app.webp',
-    alt: 'iHerd Farmer App — Smarter Farming Starts Here',
+    alt: 'iHerd Farmer App',
     description:
       'iHerd empowers dairy farmers with intelligent digital tools to simplify everyday farm operations. From managing individual cattle records to booking veterinarians, tracking vaccinations, monitoring breeding, and accessing trusted marketplaces, everything you need is available in one seamless platform.',
   },
   {
-    role: 'For Veterinarians',
+    id: 'vets',
+    label: 'Veterinarians',
     title: 'Deliver Better Care. Anytime. Anywhere.',
     image: '/images/technology/iherd-vet-app.webp',
-    alt: 'iHerd Veterinarian App — Expert Care for Every Animal',
+    alt: 'iHerd Veterinarian App',
     description:
       "Empower your veterinary practice with iHerd's intelligent platform designed to connect you with dairy farmers, streamline consultations, manage patient records, and improve herd health. From teleconsultations to on-farm visits, iHerd gives you the tools to provide faster, smarter, and more efficient livestock care.",
   },
   {
-    role: 'For Sellers',
+    id: 'sellers',
+    label: 'Sellers',
     title: 'Grow Your Livestock Business with iHerd',
     image: '/images/technology/iherd-seller-app.webp',
-    alt: 'iHerd Seller App — Grow Your Business Serve Farmers Better',
+    alt: 'iHerd Seller App',
     description:
       'Expand your reach, connect with dairy farmers across India, and manage your livestock business through one intelligent digital marketplace. iHerd helps authorized sellers showcase products, receive orders, manage cattle listings, and grow their business with ease.',
   },
 ];
 
-const IHERD_SCREENSHOTS = [
-  {
-    src: '/images/technology/iherd-roles.webp',
-    label: 'Choose Your Role',
-    alt: 'iHerd role selection screen',
-  },
-  {
-    src: '/images/technology/iherd-screen-dashboard.webp',
-    label: 'Farm Dashboard',
-    alt: 'iHerd farmer dashboard screenshot',
-  },
-  {
-    src: '/images/technology/iherd-screen-cattle.webp',
-    label: 'Cattle Marketplace',
-    alt: 'iHerd cattle marketplace screenshot',
-  },
-  {
-    src: '/images/technology/iherd-screen-products.webp',
-    label: 'Product Marketplace',
-    alt: 'iHerd product marketplace screenshot',
-  },
+const APP_SCREENS = [
+  { src: '/images/technology/iherd-roles.webp', label: 'Choose Your Role' },
+  { src: '/images/technology/iherd-screen-dashboard.webp', label: 'Farm Dashboard' },
+  { src: '/images/technology/iherd-screen-cattle.webp', label: 'Cattle Marketplace' },
+  { src: '/images/technology/iherd-screen-products.webp', label: 'Product Marketplace' },
 ];
 
-const TECH_PILLARS = [
+const BENEFITS = [
   {
     num: '01',
-    title: 'Reagent-Free Mastitis Sensing',
-    description:
-      'Quadmastest evaluates milk samples without chemical reagents or consumables, detecting subclinical mastitis at ~200,000 somatic cells/mL in roughly 10 seconds with ~98.6% accuracy.',
+    title: 'Zero Recurring Consumables',
+    text: 'Eliminates liquid reagents, disposable strips, and lab turnaround delays for routine daily herd screening.',
   },
   {
     num: '02',
-    title: 'Antibiotic-Free Theragnostics & AMR Control',
-    description:
-      'By identifying subclinical inflammation early and pairing diagnostics with polyherbal formulations like Mastoveda, Chimertech helps eliminate indiscriminate antibiotic misuse.',
+    title: 'Quarter-Specific Yield Protection',
+    text: 'Identifies infection in individual quarters rather than pooled milk, preserving healthy yield and guiding targeted care.',
   },
   {
     num: '03',
-    title: 'Quarter-Specific Udder Profiling',
-    description:
-      'Instead of pooling milk across all four teats, quarter-by-quarter measurement isolates the exact affected quarter—enabling targeted care while preserving healthy milk yield.',
+    title: 'Antimicrobial Resistance (AMR) Control',
+    text: 'Early detection paired with FineKine hygiene and polyherbal Mastoveda reduces indiscriminate antibiotic misuse.',
   },
   {
     num: '04',
-    title: 'Connected Field-to-Cloud Intelligence',
-    description:
-      'Diagnostic data from Quadmastest Pro and PashuPartner field visits sync seamlessly with iHerd and PashuX, giving farms and milk unions longitudinal herd health visibility.',
-  },
-];
-
-const WORKFLOW_STEPS = [
-  {
-    step: '01',
-    title: 'Collect Quarter Milk Sample',
-    detail: 'Draw a small milk sample from each udder quarter during routine milking.',
-  },
-  {
-    step: '02',
-    title: '10-Second Reagent-Free Scan',
-    detail: 'Quadmastest analyzes subclinical mastitis markers without chemicals or recurring strips.',
-  },
-  {
-    step: '03',
-    title: 'Targeted Herbal & Hygiene Action',
-    detail: 'Apply Mastoveda, FineKine, or veterinary care only where needed—protecting milk purity.',
-  },
-  {
-    step: '04',
-    title: 'Sync to iHerd & PashuX',
-    detail: 'Track herd somatic cell trends, milk yield protection, and compliance over time.',
+    title: 'Connected Longitudinal Records',
+    text: 'Links field visits, somatic cell trends, and diagnostics across iHerd, PashuPartner, and PashuX for farms and milk unions.',
   },
 ];
 
 export default function Technology() {
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [activeQuarter, setActiveQuarter] = useState('FR');
   const [activeIot, setActiveIot] = useState(IOT_TABS[0].id);
-  const currentIot = IOT_TABS.find((t) => t.id === activeIot) || IOT_TABS[0];
+  const [activeRole, setActiveRole] = useState(IHERD_ROLES[0].id);
+
+  // Smooth auto-sliding carousel for Working Principle (pauses when hovered/touched)
+  useEffect(() => {
+    if (paused) return;
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % WORKING_SLIDES.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [paused]);
+
+  const prevSlide = () =>
+    setSlideIdx((prev) => (prev - 1 + WORKING_SLIDES.length) % WORKING_SLIDES.length);
+  const nextSlide = () => setSlideIdx((prev) => (prev + 1) % WORKING_SLIDES.length);
 
   return (
-    <div className="bg-white font-[var(--font-corp)] text-[#141816]">
+    <div className="relative isolate min-h-screen overflow-x-clip bg-[#F3F7F5] font-[var(--font-corp)] text-[#0F172A]">
+      {/* Rich Full-Page Corporate Background Image (bounded strictly to this page so Footer stays fully visible) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#D5E0DA]"
+      >
+        <div
+          className="h-full w-full opacity-[0.72] brightness-[0.98] contrast-[1.06] saturate-[0.92]"
+          style={{
+            backgroundImage: "url('/images/heroes/institutional-enquiries-bg.jpg')",
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundAttachment: 'fixed',
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F2F6F4]/36 via-[#F5F8F6]/26 to-[#E2EBE6]/40" />
+      </div>
+
       <ScrollProgress />
       <BackToTop />
-      {/* 1. DEDICATED FULL-FRAME DEEP FOREST HERO */}
-      <section className="flex items-center overflow-hidden bg-[#0B281E] py-10 text-white lg:min-h-[min(calc(100vh-80px),700px)] lg:py-12">
-        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
-              <p
-                className="reveal-load text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9ED4BC]"
-                style={{ '--reveal-delay': '120ms' }}
-              >
-                Technology &amp; Research
-              </p>
-              <h1
-                className="reveal-load mt-2 max-w-2xl text-3xl font-semibold leading-[1.1] tracking-[-0.015em] text-white [text-wrap:balance] sm:text-4xl lg:text-[2.75rem]"
-                style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '340ms' }}
-              >
-                Non-invasive veterinary science built for the farm gate.
-              </h1>
-              <p
-                className="reveal-load mt-3 max-w-xl text-[15.5px] leading-[1.6] text-[#D2DDD7]"
-                style={{ '--reveal-delay': '560ms' }}
-              >
-                Chimertech translates laboratory-grade diagnostics and botanical science into rugged,
-                zero-consumable tools designed for everyday dairy operations.
-              </p>
 
-              <div
-                className="reveal-load mt-5 flex flex-wrap items-center gap-3"
-                style={{ '--reveal-delay': '780ms' }}
-              >
-                <Link
-                  to="/products/quadmastest"
-                  className="btn-sheen-dark group inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0B281E] transition hover:bg-[#EAF1EC] active:scale-[0.97]"
-                >
-                  Explore Quadmastest
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
-                <a
-                  href="#iot-showcase"
-                  className="group inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10 active:scale-[0.97]"
-                >
-                  IoT &amp; iHerd Platform
-                  <ArrowDown className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
-                </a>
-              </div>
+      {/* 1. FULL-FRAME AI BACKGROUND HERO (Quadmastest card removed!) */}
+      <section
+        id="overview"
+        className="relative flex min-h-[calc(100vh-80px)] scroll-mt-[80px] items-center overflow-hidden bg-[#062118] text-white"
+      >
+        <img
+          src="/images/heroes/technology-hero-bg.jpg"
+          alt="Precision dairy milking parlor and research corridor"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#031610]/92 via-[#062319]/75 to-[#062319]/30"
+        />
 
-              <div
-                className="reveal-load mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 sm:grid-cols-4"
-                style={{ '--reveal-delay': '980ms' }}
-              >
-                {HERO_FACTS.map((f) => (
-                  <div key={f.label} className="transition-transform duration-200 hover:-translate-y-0.5">
-                    <p
-                      className="text-xl font-semibold text-white sm:text-2xl"
-                      style={{ fontFamily: 'var(--font-editorial)' }}
-                    >
-                      {f.text ? (
-                        f.text
-                      ) : (
-                        <CountUp
-                          end={f.end}
-                          decimals={f.decimals || 0}
-                          separator={Boolean(f.separator)}
-                          suffix={f.suffix || ''}
-                          duration={1150}
-                        />
-                      )}
-                    </p>
-                    <p className="mt-0.5 text-[12px] text-[#B9CAC1]">{f.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+        <div className="relative mx-auto w-full max-w-[1380px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+          <p className="reveal-load text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#9EE2C3]">
+            Technology &amp; Research
+          </p>
+          <h1
+            className="reveal-load mt-2.5 max-w-4xl text-3xl font-extrabold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.4rem]"
+            style={{ fontFamily: 'var(--font-editorial)', '--reveal-delay': '80ms' }}
+          >
+            Non-invasive veterinary science built for the farm gate.
+          </h1>
+          <p
+            className="reveal-load mt-3.5 max-w-2xl text-[16.5px] leading-[1.6] text-[#E2EFE9] sm:text-[17.5px]"
+            style={{ '--reveal-delay': '160ms' }}
+          >
+            Chimertech Private Limited develops rapid, point-of-care bioelectronic devices, inline
+            IoT systems, and connected digital platforms for sustainable animal husbandry and dairy
+            healthcare.
+          </p>
 
-            {/* Clean Pure-White Stage with Official Cutout — Zero Box Seams or Cropped Edges */}
-            <div className="reveal-load lg:col-span-5" style={{ '--reveal-delay': '460ms' }}>
-              <div className="group overflow-hidden rounded-3xl bg-white shadow-2xl transition-shadow duration-500 hover:shadow-[0_28px_60px_rgba(0,0,0,0.32)]">
-                <div className="flex h-[300px] w-full items-center justify-center bg-white p-6 sm:h-[360px] lg:h-[380px]">
-                  <img
-                    src="/images/technology/quadmastest-cutout.webp"
-                    alt="Chimertech Quadmastest reagent-free mastitis detection device"
-                    className="hero-float max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  />
-                </div>
-                <div className="flex items-center justify-between border-t border-[#E8ECE8] bg-[#F8F9F8] px-6 py-3.5 text-[13px] text-[#141816]">
-                  <span className="flex items-center gap-2 font-semibold">
-                    <span
-                      className="pulse-dot h-2 w-2 rounded-full bg-emerald-600 text-emerald-500"
-                      aria-hidden="true"
-                    />
-                    Quadmastest
-                  </span>
-                  <span className="text-[#525A55]">Reagent-free · 10-sec readout</span>
-                </div>
-              </div>
-            </div>
+          <div className="reveal-load mt-6 flex flex-wrap gap-3.5" style={{ '--reveal-delay': '240ms' }}>
+            <Link
+              to="/contact?type=demo&subject=Technology+Platform"
+              className="inline-flex items-center gap-2 rounded-md bg-white px-7 py-3.5 text-[15px] font-bold text-[#0B4F3A] transition-all duration-200 hover:scale-[1.04] hover:bg-[#0B4F3A] hover:text-white active:scale-[0.98] active:bg-[#0B4F3A] active:text-white"
+            >
+              Request Technical Demo
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href="#telemetry"
+              onClick={(e) => {
+                e.preventDefault();
+                smoothScrollToSection('telemetry', 1100, 128);
+              }}
+              className="inline-flex items-center rounded-md border border-white/60 bg-white/10 px-7 py-3.5 text-[15px] font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:scale-[1.04] hover:border-white hover:bg-white hover:text-[#0B4F3A] active:scale-[0.98]"
+            >
+              Explore Quarter-Wise Data
+            </a>
           </div>
+
+          <SequentialHeroSpecs />
         </div>
       </section>
 
-      {/* 2. SCIENTIFIC & TECHNOLOGICAL FOCUS — Dedicated Large-Type Statement Frame */}
-      <section className="flex items-center border-b border-[#E3E7E3] bg-white py-12 lg:min-h-[min(calc(100vh-80px),520px)] lg:py-16">
+      {/* STICKY HORIZONTAL SECTION SUB-NAV */}
+      <div className="sticky top-[80px] z-30 border-b border-[#DCE5E0] bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-[1380px] items-center gap-6 overflow-x-auto px-4 sm:px-6 lg:px-8">
+          {SECTION_NAV.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(e) => {
+                e.preventDefault();
+                smoothScrollToSection(
+                  item.href.slice(1),
+                  1100,
+                  item.href === '#overview' ? 80 : 128
+                );
+              }}
+              className="shrink-0 whitespace-nowrap py-3.5 text-[13.5px] font-semibold text-[#475569] transition-all duration-200 hover:scale-[1.05] hover:text-[#0B4F3A] active:text-[#0B4F3A]"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. OUR FOCUS — SINGLE FULL-LINE FULL-WIDTH BAND */}
+      <section
+        id="focus"
+        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-white/25 py-12 lg:py-16"
+      >
         <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="relative overflow-hidden rounded-3xl border border-[#DCE3DD] bg-[#F4F7F4] p-7 pl-9 sm:p-9 sm:pl-11 lg:p-11 lg:pl-14">
-              <span
-                aria-hidden="true"
-                className="bar-draw absolute inset-y-0 left-0 w-2 bg-[#0B281E]"
-              />
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-[#D9E2DB] pb-4">
+            <div className="w-full border-l-4 border-[#0B4F3A] pl-6 sm:pl-8">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h2
-                  className="text-2xl font-semibold tracking-[-0.015em] text-[#0B281E] sm:text-3xl lg:text-[2.15rem]"
+                  className="text-2xl font-extrabold tracking-[-0.02em] text-[#0B4F3A] sm:text-3xl"
                   style={{ fontFamily: 'var(--font-editorial)' }}
                 >
                   Our Focus
                 </h2>
-                <span aria-hidden="true" className="text-[#9AB0A3]">
-                  ·
-                </span>
-                <p className="text-[13.5px] font-medium tracking-wide text-[#14533C]">
+                <span className="text-[14px] font-semibold text-[#64748B]">
                   Science &amp; Sustainability
-                </p>
+                </span>
               </div>
-              <p className="mt-5 w-full text-[17px] font-normal leading-[1.68] text-[#1D2B24] sm:text-[19px] lg:text-[20.5px]">
+              <p className="mt-3 w-full text-[17.5px] leading-[1.72] text-[#1E293B] sm:text-[19px]">
                 Chimertech Private Limited focuses on scientific and technological concepts to
                 create sustainable and eco-friendly practices in the field of animal husbandry,
                 veterinary science, bioelectronics, biotechnology, and healthcare—developing rapid,
@@ -347,483 +528,947 @@ export default function Technology() {
         </div>
       </section>
 
-      {/* 3. MASTITIS MANAGEMENT STEPPED TRIAD — Self-Contained Frame, Subtitle Underneath */}
-      <section className="flex items-center bg-white py-10 lg:min-h-[min(calc(100vh-80px),690px)] lg:py-12">
+      {/* 3. MASTITIS MANAGEMENT CONTINUUM (Plain white image backgrounds + hover zoom) */}
+      <section className="border-b border-[#B9CCC2]/70 bg-transparent py-16 lg:py-20">
         <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
-          <Reveal className="border-b border-[#E3E7E3] pb-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#14533C]">
-              01 · Mastitis Management
+          <Reveal className="mb-10 max-w-3xl">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
+              Mastitis Management
             </p>
             <h2
-              className="mt-1.5 text-3xl font-semibold leading-[1.15] text-[#141816] [text-wrap:balance] sm:text-[2.1rem]"
+              className="mt-1.5 text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A] sm:text-4xl"
               style={{ fontFamily: 'var(--font-editorial)' }}
             >
               One stop solution for mastitis management
             </h2>
-            <p className="mt-2 max-w-4xl text-[15px] leading-relaxed text-[#4E5651]">
+            <p className="mt-2.5 text-[16px] text-[#475569]">
               Prevention, detection, and recovery protocols designed to work together across the
               dairy herd.
             </p>
           </Reveal>
 
-          <div className="mt-7 grid gap-6 md:grid-cols-3">
-            {MASTITIS_SOLUTIONS.map((item, idx) => (
-              <Reveal key={item.slug} delay={idx * 80} className="h-full">
-                <article className="card-accent-top group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E3E7E3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#BFD0C6] hover:shadow-[0_14px_34px_rgba(11,40,30,0.09)]">
+          <div className="grid gap-px overflow-hidden rounded-xl border border-[#DCE5E0] bg-[#DCE5E0] md:grid-cols-3">
+            {MASTITIS_CONTINUUM.map((item) => (
+              <article key={item.slug} className="group flex h-full flex-col bg-white">
+                <Link
+                  to={`/products/${item.slug}`}
+                  className="flex h-60 items-center justify-center overflow-hidden border-b border-[#E5EAE7] bg-white p-6"
+                >
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    loading="lazy"
+                    className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.09] group-active:scale-[1.05]"
+                  />
+                </Link>
+                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#0B4F3A]">
+                    {item.step} · {item.stage}
+                  </p>
+                  <h3
+                    className="origin-left mt-1.5 text-2xl font-extrabold text-[#0F172A] transition-all duration-200 group-hover:scale-[1.03] group-hover:text-[#0B4F3A]"
+                    style={{ fontFamily: 'var(--font-editorial)' }}
+                  >
+                    {item.name}
+                  </h3>
+                  <p className="mb-5 mt-2 text-[15px] leading-relaxed text-[#475569]">
+                    {item.description}
+                  </p>
                   <Link
                     to={`/products/${item.slug}`}
-                    className="flex h-56 w-full items-center justify-center overflow-hidden border-b border-[#EDF0ED] bg-white p-5 sm:h-60"
+                    className="mt-auto inline-flex items-center gap-1.5 border-t border-[#E5EAE7] pt-3.5 text-[14px] font-bold text-[#0B4F3A] transition-transform duration-200 hover:scale-[1.03] hover:underline"
                   >
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      loading="lazy"
-                      className="max-h-full max-w-full rounded-xl object-contain transition-transform duration-500 ease-out group-hover:scale-[1.05]"
-                    />
+                    View specifications
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Link>
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#14533C]">
-                      {item.step} · {item.stage}
-                    </p>
-                    <h3
-                      className="mt-1 text-xl font-semibold text-[#141816] sm:text-2xl"
-                      style={{ fontFamily: 'var(--font-editorial)' }}
-                    >
-                      {item.name}
-                    </h3>
-                    <p className="mb-4 mt-1.5 text-[14px] leading-relaxed text-[#4E5651]">
-                      {item.description}
-                    </p>
-                    <Link
-                      to={`/products/${item.slug}`}
-                      className="mt-auto inline-flex items-center gap-1.5 border-t border-[#EDF0ED] pt-3.5 text-[13.5px] font-semibold text-[#14533C] hover:text-[#0B281E]"
-                    >
-                      View product
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </Link>
-                  </div>
-                </article>
-              </Reveal>
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. DARK INTERACTIVE CHIMERTECH IoT'S SHOWCASE — Dedicated Frame */}
+      {/* 4. WORKING PRINCIPLE — FULL-SCREEN-WIDTH SLIDING CAROUSEL */}
       <section
-        id="iot-showcase"
-        className="flex scroll-mt-[80px] items-center bg-[#0D1E18] py-10 text-white lg:min-h-[min(calc(100vh-80px),690px)] lg:py-12"
+        id="principle"
+        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-white/25 py-16 lg:py-20"
+      >
+        <div className="mx-auto mb-8 flex w-full max-w-[1380px] flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
+              01 · Working Principle
+            </p>
+            <h2
+              className="mt-1.5 text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A] sm:text-4xl"
+              style={{ fontFamily: 'var(--font-editorial)' }}
+            >
+              How reagent-free bioelectronic mastitis detection works
+            </h2>
+            <p className="mt-2.5 text-[16px] text-[#475569]">
+              Designed to detect subclinical inflammation early—without liquid reagents, test
+              strips, or laboratory turnaround delays.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={prevSlide}
+              aria-label="Previous working principle step"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0B4F3A] bg-white text-[#0B4F3A] transition hover:bg-[#0B4F3A] hover:text-white active:bg-[#0B4F3A] active:text-white"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              aria-label="Next working principle step"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0B4F3A] bg-white text-[#0B4F3A] transition hover:bg-[#0B4F3A] hover:text-white active:bg-[#0B4F3A] active:text-white"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Full-screen-width Sliding Flash Card (dots included inside full-card hover zoom!) */}
+        <div
+          className="group/flash relative mx-auto w-full max-w-full overflow-hidden bg-[#0A2018] brightness-[0.94] transition-all duration-300 ease-out hover:scale-[1.015] hover:brightness-100 hover:shadow-[0_24px_54px_rgba(6,33,24,0.32)] active:scale-[1.008]"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setPaused(false)}
+        >
+          <div
+            className="flex w-full transition-transform duration-700 ease-out"
+            style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+          >
+            {WORKING_SLIDES.map((slide) => (
+              <div
+                key={slide.num}
+                tabIndex={0}
+                className="flex min-h-[360px] w-full shrink-0 cursor-pointer items-center bg-[#0A2018] sm:min-h-[410px]"
+              >
+                <div className="mx-auto grid w-full max-w-[1380px] items-center gap-8 px-6 py-14 sm:px-10 md:grid-cols-12 lg:py-20">
+                  <div className="md:col-span-3">
+                    <span
+                      className="inline-block text-7xl font-extrabold leading-none text-[#C6DDD3]/45 transition-colors duration-300 group-hover/flash:text-white sm:text-8xl lg:text-[7rem]"
+                      style={{ fontFamily: 'var(--font-editorial)' }}
+                    >
+                      {slide.num}
+                    </span>
+                  </div>
+                  <div className="md:col-span-9">
+                    <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#9EE2C3]">
+                      {slide.tag}
+                    </p>
+                    <h3
+                      className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-[2.75rem]"
+                      style={{ fontFamily: 'var(--font-editorial)' }}
+                    >
+                      {slide.title}
+                    </h3>
+                    <p className="mt-4 max-w-3xl text-[17.5px] leading-[1.7] text-[#D8E8E0] sm:text-[19px]">
+                      {slide.text}
+                    </p>
+                    <p className="mt-6 inline-block rounded-full border border-[#9EE2C3]/35 bg-[#0D3326] px-4 py-1.5 text-[13.5px] font-semibold text-[#D6F5E6]">
+                      {slide.highlight}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Slide Dots — inside the full-card hover zoom wrapper */}
+          <div className="flex items-center justify-center gap-2.5 pb-6 transition-transform duration-300 group-hover/flash:scale-[1.06]">
+            {WORKING_SLIDES.map((s, i) => (
+              <button
+                key={s.num}
+                type="button"
+                onClick={() => setSlideIdx(i)}
+                aria-label={`Go to slide ${s.num}`}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  slideIdx === i ? 'w-9 bg-[#9EE2C3]' : 'w-2.5 bg-white/35 hover:bg-white/70'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. OFFICIAL QUARTER-WISE TELEMETRY DATA + MOVED FIELD UNITS & SPECS UNDERNEATH */}
+      <section
+        id="telemetry"
+        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-transparent py-16 lg:py-20"
       >
         <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#DCE5E0] pb-5 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#9ED4BC]">
-                02 · Chimertech IoT’s
+              <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
+                02 · Quarter-Wise Data
               </p>
               <h2
-                className="mt-1 text-2xl font-semibold leading-[1.15] text-white [text-wrap:balance] sm:text-3xl"
+                className="mt-1.5 text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A] sm:text-4xl"
                 style={{ fontFamily: 'var(--font-editorial)' }}
               >
-                One connected IoT ecosystem for smarter dairy farming
+                Official QuadMastest iQ example readings
               </h2>
+              <p className="mt-2 text-[15.5px] text-[#475569]">
+                Select any quarter to inspect the official electrical conductivity, temperature, and
+                classification example published on chimertech.com.
+              </p>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {QUARTER_READINGS.map((q) => (
+                <button
+                  key={q.code}
+                  type="button"
+                  onClick={() => setActiveQuarter(q.code)}
+                  className={`rounded-md border px-3.5 py-2 text-[13.5px] font-semibold transition ${
+                    activeQuarter === q.code
+                      ? 'border-[#0B4F3A] bg-[#0B4F3A] text-white'
+                      : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0B4F3A] hover:text-[#0B4F3A]'
+                  }`}
+                >
+                  {q.code} · {q.name}
+                </button>
+              ))}
+              <div className="ml-1 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const i = QUARTER_READINGS.findIndex((x) => x.code === activeQuarter);
+                    setActiveQuarter(
+                      QUARTER_READINGS[(i - 1 + QUARTER_READINGS.length) % QUARTER_READINGS.length]
+                        .code
+                    );
+                  }}
+                  aria-label="Previous quarter"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0B4F3A] bg-white text-[#0B4F3A] transition hover:bg-[#0B4F3A] hover:text-white active:bg-[#0B4F3A] active:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const i = QUARTER_READINGS.findIndex((x) => x.code === activeQuarter);
+                    setActiveQuarter(QUARTER_READINGS[(i + 1) % QUARTER_READINGS.length].code);
+                  }}
+                  aria-label="Next quarter"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0B4F3A] bg-white text-[#0B4F3A] transition hover:bg-[#0B4F3A] hover:text-white active:bg-[#0B4F3A] active:text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
 
-            {/* Interactive Switcher Tabs */}
-            <div
-              className="flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-1"
-              role="tablist"
-              aria-label="Chimertech IoT systems"
-            >
-              {IOT_TABS.map((tab) => {
-                const selected = tab.id === activeIot;
+          <div className="grid items-start gap-8 lg:grid-cols-12">
+            {/* 2x2 Quarter Grid */}
+            <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+              {QUARTER_READINGS.map((q) => {
+                const selected = q.code === activeQuarter;
                 return (
                   <button
-                    key={tab.id}
+                    key={q.code}
                     type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setActiveIot(tab.id)}
-                    className={`rounded-lg px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-all ${
-                      selected
-                        ? 'bg-white text-[#0B281E] shadow-sm'
-                        : 'text-[#C6D5CD] hover:bg-white/5 hover:text-white'
+                    onClick={() => setActiveQuarter(q.code)}
+                    className={`overflow-hidden rounded-lg border-2 bg-white text-left transition-all duration-200 hover:scale-[1.02] ${
+                      selected ? `${q.tileBorder} shadow-sm` : 'border-[#E5EAE7] hover:border-[#0B4F3A]/50'
                     }`}
                   >
-                    {tab.label}
+                    <div className={`h-1.5 w-full ${q.tileBar}`} />
+                    <div className="p-5">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-lg font-extrabold text-[#0F172A]">{q.code}</span>
+                        <span
+                          className={`rounded border px-2 py-0.5 text-[11px] font-bold ${q.statusStyle}`}
+                        >
+                          {q.status}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[13px] text-[#64748B]">{q.name}</p>
+                      <p className="mt-4 text-xl font-extrabold tabular-nums text-[#0F172A]">
+                        {q.ec}
+                      </p>
+                      <p className="text-[12.5px] tabular-nums text-[#64748B]">Temp: {q.temp}</p>
+                    </div>
                   </button>
                 );
               })}
             </div>
-          </Reveal>
 
-          {/* Active Interactive Stage (staggered directional slide on tab change) */}
-          <div
-            key={currentIot.id}
-            className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-5 sm:p-8"
-          >
-            <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-              {/* Visual Stage */}
-              <div className="iot-panel-media lg:col-span-6">
-                {currentIot.mode === 'phones' ? (
-                  <div className="grid grid-cols-2 items-center gap-4 rounded-2xl bg-white p-5 sm:p-6">
-                    <figure className="flex flex-col items-center">
-                      <img
-                        src="/images/technology/iherd-quarter-map.webp"
-                        alt="QuadMastest iQ quarter analysis map screen in iHerd app"
-                        className="h-60 w-full object-contain drop-shadow-md sm:h-64"
-                      />
-                      <figcaption className="mt-2 text-[12px] font-semibold text-[#2E3431]">
-                        Quarter Analysis Map
-                      </figcaption>
-                    </figure>
-                    <figure className="flex flex-col items-center">
-                      <img
-                        src="/images/technology/iherd-inline-history.webp"
-                        alt="iHerd inline QMT mastitis test history screen"
-                        className="h-60 w-full object-contain drop-shadow-md sm:h-64"
-                      />
-                      <figcaption className="mt-2 text-[12px] font-semibold text-[#2E3431]">
-                        Inline Test History
-                      </figcaption>
-                    </figure>
-                  </div>
-                ) : (
-                  <div className="mx-auto flex h-[320px] w-full items-center justify-center rounded-2xl bg-white p-5 sm:h-[340px]">
-                    <img
-                      src={currentIot.image}
-                      alt={currentIot.alt}
-                      className="max-h-full max-w-full object-contain"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Copy Panel */}
-              <div className="iot-panel-copy space-y-4 lg:col-span-6">
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#9ED4BC]">
-                  {currentIot.eyebrow}
-                </p>
-                <h3
-                  className="text-2xl font-semibold leading-[1.18] text-white [text-wrap:balance] sm:text-[1.75rem]"
-                  style={{ fontFamily: 'var(--font-editorial)' }}
-                >
-                  {currentIot.title}
-                </h3>
-                <p className="text-[14.5px] leading-[1.65] text-[#D2DDD7]">
-                  {currentIot.description}
-                </p>
-
-                {currentIot.mode === 'phones' && (
-                  <>
-                    <p className="text-[12px] font-semibold tracking-wide text-[#9ED4BC]">
-                      {currentIot.quarters}
-                    </p>
-                    <dl className="divide-y divide-white/10 border-y border-white/10">
-                      {MASTITIS_STATUS_LEVELS.map((lvl) => (
-                        <div
-                          key={lvl.status}
-                          className="-mx-2 flex items-start gap-3 rounded-lg px-2 py-2.5 text-[13px] transition-all duration-200 hover:translate-x-1 hover:bg-white/[0.05]"
-                        >
-                          <dt className="flex w-24 shrink-0 items-center gap-2 font-semibold text-white">
-                            <span className={`pulse-dot h-2 w-2 rounded-full ${lvl.dot}`} />
-                            {lvl.status}
-                          </dt>
-                          <dd className="text-[#C6D5CD]">{lvl.description}</dd>
+            {/* Active Quarter Readout — Smooth Horizontal Slider (no respawn flash) */}
+            <div className="overflow-hidden lg:col-span-4">
+              <div
+                className="flex transition-transform duration-700 ease-out"
+                style={{
+                  transform: `translateX(-${Math.max(
+                    0,
+                    QUARTER_READINGS.findIndex((x) => x.code === activeQuarter)
+                  ) * 100}%)`,
+                }}
+              >
+                {QUARTER_READINGS.map((q) => (
+                  <div key={q.code} className="w-full shrink-0 px-0.5">
+                    <div className="overflow-hidden rounded-lg border border-[#DCE5E0] bg-white">
+                      <div className="flex items-center justify-between border-b border-[#DCE5E0] bg-[#F4F8F6] px-5 py-4">
+                        <div>
+                          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#0B4F3A]">
+                            Selected Quarter
+                          </p>
+                          <h3 className="text-xl font-extrabold text-[#0F172A]">
+                            {q.code} — {q.name}
+                          </h3>
                         </div>
-                      ))}
-                    </dl>
-                  </>
-                )}
+                        <span
+                          className={`rounded border px-2.5 py-1 text-[12px] font-bold ${q.statusStyle}`}
+                        >
+                          {q.status}
+                        </span>
+                      </div>
+                      <dl className="divide-y divide-[#E5EAE7] px-5">
+                        <div className="flex justify-between py-3 text-[14px]">
+                          <dt className="text-[#64748B]">Conductivity (EC)</dt>
+                          <dd className="font-bold tabular-nums text-[#0F172A]">{q.ec}</dd>
+                        </div>
+                        <div className="flex justify-between py-3 text-[14px]">
+                          <dt className="text-[#64748B]">Temperature</dt>
+                          <dd className="font-bold tabular-nums text-[#0F172A]">{q.temp}</dd>
+                        </div>
+                      </dl>
+                      <div className="space-y-3 border-t border-[#E5EAE7] p-5 text-[14.5px] leading-relaxed">
+                        <p className="text-[#334155]">{q.description}</p>
+                        <div className="border-t border-[#E5EAE7] pt-3">
+                          <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#0B4F3A]">
+                            Recommended Action
+                          </p>
+                          <p className="mt-1 font-medium text-[#0F172A]">{q.action}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-                <div className="pt-1">
-                  <Link
-                    to={currentIot.ctaTo}
-                    className="btn-sheen-dark group inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0B281E] transition hover:bg-[#EAF1EC] active:scale-[0.97]"
-                  >
-                    {currentIot.ctaLabel}
-                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                  </Link>
+            {/* Real iHerd App Screen — HEADING ABOVE THE IMAGE */}
+            <div className="lg:col-span-3">
+              <div className="group overflow-hidden rounded-lg border border-[#DCE5E0] bg-white p-4">
+                <h3 className="mb-3 border-b border-[#E5EAE7] pb-2 text-center text-[14px] font-bold text-[#0B4F3A]">
+                  Quarter Analysis Map — iHerd App
+                </h3>
+                <div className="overflow-hidden bg-white">
+                  <img
+                    src="/images/technology/iherd-quarter-map.webp"
+                    alt="Official QuadMastest iQ quarter analysis map in iHerd mobile app"
+                    className="mx-auto h-72 w-full object-contain transition-transform duration-300 group-hover:scale-[1.06] group-active:scale-[1.04]"
+                  />
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* MOVED UNDER OFFICIAL READINGS: Standard Field Unit, Pro & Published Key Specifications */}
+          <div className="mt-14 grid items-stretch gap-8 border-t border-[#DCE5E0] pt-12 lg:grid-cols-12">
+            {/* Standard Field Unit — Heading ABOVE Image */}
+            <Link
+              to="/products/quadmastest"
+              className="group flex flex-col overflow-hidden rounded-xl border border-[#DCE5E0] bg-white p-6 transition-all duration-300 hover:border-[#0B4F3A] hover:shadow-md lg:col-span-4"
+            >
+              <div className="mb-4 border-b border-[#E5EAE7] pb-3">
+                <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#0B4F3A]">
+                  Standard Field Unit
+                </p>
+                <h3 className="origin-left mt-1 text-xl font-extrabold text-[#0F172A] transition-transform duration-200 group-hover:scale-[1.03] group-hover:text-[#0B4F3A]">
+                  Quadmastest
+                </h3>
+              </div>
+              <div className="flex h-60 items-center justify-center overflow-hidden bg-white p-4">
+                <img
+                  src="/images/technology/quadmastest-cutout.webp"
+                  alt="Quadmastest handheld detector"
+                  className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.09] group-active:scale-[1.05]"
+                />
+              </div>
+            </Link>
+
+            {/* Cooperatives & Camps (Pro) — Heading ABOVE Image */}
+            <Link
+              to="/products/quadmastest-pro"
+              className="group flex flex-col overflow-hidden rounded-xl border border-[#DCE5E0] bg-white p-6 transition-all duration-300 hover:border-[#0B4F3A] hover:shadow-md lg:col-span-4"
+            >
+              <div className="mb-4 border-b border-[#E5EAE7] pb-3">
+                <p className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#0B4F3A]">
+                  Cooperatives &amp; Camps
+                </p>
+                <h3 className="origin-left mt-1 text-xl font-extrabold text-[#0F172A] transition-transform duration-200 group-hover:scale-[1.03] group-hover:text-[#0B4F3A]">
+                  Quadmastest Pro
+                </h3>
+              </div>
+              <div className="flex h-60 items-center justify-center overflow-hidden bg-white p-4">
+                <img
+                  src="/images/products/quadmastest-pro.webp"
+                  alt="Quadmastest Pro with portable wireless thermal printer"
+                  className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.09] group-active:scale-[1.05]"
+                />
+              </div>
+            </Link>
+
+            {/* Published Key Specifications Table */}
+            <div className="overflow-hidden rounded-xl border border-[#DCE5E0] bg-white lg:col-span-4">
+              <div className="border-b border-[#DCE5E0] bg-[#0B4F3A] px-5 py-3.5 text-[12.5px] font-bold uppercase tracking-[0.09em] text-white">
+                Published Key Specifications
+              </div>
+              <table className="w-full text-left text-[14.5px]">
+                <tbody className="divide-y divide-[#E5EAE7]">
+                  <tr>
+                    <th className="px-5 py-4 font-medium text-[#64748B]">Detection Threshold</th>
+                    <td className="px-5 py-4 text-right font-bold text-[#0F172A]">
+                      ~200,000 SC/mL
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="px-5 py-4 font-medium text-[#64748B]">Test Turnaround</th>
+                    <td className="px-5 py-4 text-right font-bold text-[#0F172A]">~10 seconds</td>
+                  </tr>
+                  <tr>
+                    <th className="px-5 py-4 font-medium text-[#64748B]">Accuracy</th>
+                    <td className="px-5 py-4 text-right font-bold text-[#0F172A]">98.6%</td>
+                  </tr>
+                  <tr>
+                    <th className="px-5 py-4 font-medium text-[#64748B]">Reagents / Strips</th>
+                    <td className="px-5 py-4 text-right font-bold text-[#0B4F3A]">
+                      None required
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. iHERD MOBILE APP — CLEAN BENTO SHOWCASE */}
-      <section id="iherd-app" className="scroll-mt-[80px] bg-[#F6F7F4] py-12 lg:py-14">
-        <div className="mx-auto w-full max-w-[1380px] space-y-10 px-4 sm:px-6 lg:px-8">
-          {/* Top Wide Spotlight Card */}
-          <Reveal>
-            <div className="overflow-hidden rounded-2xl border border-[#E3E7E3] bg-white shadow-sm">
-              <div className="grid items-center lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <img
-                    src="/images/technology/iherd-hero.webp"
-                    alt="Dairy farmer using the official iHerd mobile app"
-                    loading="lazy"
-                    className="aspect-[16/9] h-full w-full object-cover object-right"
-                  />
-                </div>
-                <div className="space-y-4 p-6 sm:p-8 lg:col-span-5">
-                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#14533C]">
-                    03 · iHerd Mobile App
-                  </p>
-                  <h2
-                    className="text-2xl font-semibold leading-[1.15] text-[#141816] [text-wrap:balance] sm:text-3xl"
-                    style={{ fontFamily: 'var(--font-editorial)' }}
-                  >
-                    iHerd: Kisan Dost, Herd Partner
-                  </h2>
-                  <p className="text-[14.5px] leading-[1.62] text-[#3F4642]">
-                    Developed by Chimertech Private Limited, iHerd is an integrated digital platform
-                    connecting dairy farmers to trained Paravets, certified Veterinarians, and
-                    authorized sellers for Disease Management, Disease Diagnosis, Artificial
-                    Insemination, and Vaccination support.
-                  </p>
-                  <div className="flex flex-wrap gap-2.5 pt-1">
-                    <a
-                      href="https://play.google.com/store/apps/details?id=com.chimertech.iherd&hl=en_IN"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn-sheen inline-flex items-center gap-2 rounded-lg bg-[#0B281E] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#14533C] active:scale-[0.97]"
-                    >
-                      Get on Google Play
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                    <Link
-                      to="/contact?type=demo&subject=iHerd+App"
-                      className="inline-flex items-center rounded-lg border border-[#CDD4CF] bg-white px-5 py-2.5 text-sm font-medium text-[#141816] transition hover:border-[#636A66]"
-                    >
-                      Onboarding
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Body Condition Score (BCS) Full-Width Landscape Bento Card */}
-          <Reveal>
-            <div className="overflow-hidden rounded-2xl border border-[#E3E7E3] bg-white">
-              <div className="grid items-center lg:grid-cols-12">
-                <div className="order-2 space-y-3 p-6 sm:p-8 lg:order-1 lg:col-span-5">
-                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#14533C]">
-                    Digital Assessment
-                  </p>
-                  <h3
-                    className="text-2xl font-semibold text-[#141816]"
-                    style={{ fontFamily: 'var(--font-editorial)' }}
-                  >
-                    Body Condition Score (BCS)
-                  </h3>
-                  <p className="text-[14.5px] leading-[1.62] text-[#3F4642]">
-                    Digitally assess, record, and monitor the Body Condition Score (BCS) of every
-                    animal. Make smarter feeding, breeding, and health management decisions with
-                    real-time insights and historical performance tracking.
-                  </p>
-                </div>
-                <div className="order-1 lg:order-2 lg:col-span-7">
-                  <img
-                    src="/images/technology/iherd-bcs.webp"
-                    alt="iHerd Body Condition Score (BCS) mobile monitoring screen"
-                    loading="lazy"
-                    className="aspect-[3/2] h-full w-full object-cover"
-                  />
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* 3 Equal Square 1:1 Role Posters */}
-          <div className="grid gap-5 md:grid-cols-3">
-            {IHERD_POSTERS.map((mod, idx) => (
-              <Reveal key={mod.title} delay={idx * 80} className="h-full">
-                <article className="card-accent-top group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E3E7E3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#BFD0C6] hover:shadow-[0_14px_34px_rgba(11,40,30,0.09)]">
-                  <div className="aspect-square w-full overflow-hidden bg-white">
-                    <img
-                      src={mod.image}
-                      alt={mod.alt}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#14533C]">
-                      {mod.role}
-                    </p>
-                    <h3
-                      className="mt-1 text-[16.5px] font-semibold leading-snug text-[#141816]"
-                      style={{ fontFamily: 'var(--font-editorial)' }}
-                    >
-                      {mod.title}
-                    </h3>
-                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4E5651]">
-                      {mod.description}
-                    </p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+      {/* 6. CONNECTED IoT & AI MILK ANALYSIS */}
+      <section
+        id="iot-systems"
+        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-white/25 py-16 lg:py-20"
+      >
+        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
+              03 · Chimertech IoT’s &amp; AI Solutions
+            </p>
+            <h2
+              className="mt-1.5 text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A] sm:text-4xl"
+              style={{ fontFamily: 'var(--font-editorial)' }}
+            >
+              One connected IoT ecosystem for smarter dairy farming
+            </h2>
           </div>
 
-          {/* 4 App Screens Inside Realistic Phone Frames (All 4 fit neatly in 1 frame) */}
-          <div className="rounded-2xl border border-[#E3E7E3] bg-white p-6 sm:p-8">
-            <Reveal>
-              <div className="flex flex-col justify-between gap-2 border-b border-[#ECEFEC] pb-4 sm:flex-row sm:items-end">
-                <h3
-                  className="text-xl font-semibold text-[#141816] sm:text-2xl"
-                  style={{ fontFamily: 'var(--font-editorial)' }}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE5E0] pb-0">
+            <div
+              className="flex gap-8 overflow-x-auto"
+              role="tablist"
+              aria-label="Chimertech IoT systems"
+            >
+              {IOT_TABS.map((t) => {
+                const selected = t.id === activeIot;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveIot(t.id)}
+                    className={`shrink-0 whitespace-nowrap border-b-2 pb-3 text-[15px] font-bold transition-colors ${
+                      selected
+                        ? 'border-[#0B4F3A] text-[#0B4F3A]'
+                        : 'border-transparent text-[#64748B] hover:text-[#0B4F3A]'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-2 pb-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const i = IOT_TABS.findIndex((x) => x.id === activeIot);
+                  setActiveIot(IOT_TABS[(i - 1 + IOT_TABS.length) % IOT_TABS.length].id);
+                }}
+                aria-label="Previous IoT system"
+                className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0B4F3A] bg-white text-[#0B4F3A] transition hover:bg-[#0B4F3A] hover:text-white active:bg-[#0B4F3A] active:text-white"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const i = IOT_TABS.findIndex((x) => x.id === activeIot);
+                  setActiveIot(IOT_TABS[(i + 1) % IOT_TABS.length].id);
+                }}
+                aria-label="Next IoT system"
+                className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0B4F3A] bg-white text-[#0B4F3A] transition hover:bg-[#0B4F3A] hover:text-white active:bg-[#0B4F3A] active:text-white"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Smooth Horizontal Slider for IoT Systems (no respawn flash) */}
+          <div className="mt-8 overflow-hidden">
+            <div
+              className="flex transition-transform duration-700 ease-out"
+              style={{
+                transform: `translateX(-${Math.max(
+                  0,
+                  IOT_TABS.findIndex((x) => x.id === activeIot)
+                ) * 100}%)`,
+              }}
+            >
+              {IOT_TABS.map((item) => (
+                <div key={item.id} className="grid w-full shrink-0 items-center gap-10 lg:grid-cols-12">
+                  <div className="lg:col-span-6">
+                    {item.mode === 'phones' ? (
+                      <div className="grid grid-cols-2 gap-4 rounded-xl border border-[#DCE5E0] bg-white p-6">
+                        <figure className="group flex flex-col items-center">
+                          <figcaption className="mb-2 text-[13px] font-bold text-[#0B4F3A]">
+                            Quarter Analysis Map
+                          </figcaption>
+                          <div className="overflow-hidden bg-white">
+                            <img
+                              src="/images/technology/iherd-quarter-map.webp"
+                              alt="QuadMastest iQ quarter analysis map"
+                              className="h-64 w-full object-contain transition-transform duration-300 group-hover:scale-[1.07] sm:h-72"
+                            />
+                          </div>
+                        </figure>
+                        <figure className="group flex flex-col items-center">
+                          <figcaption className="mb-2 text-[13px] font-bold text-[#0B4F3A]">
+                            Inline Test History
+                          </figcaption>
+                          <div className="overflow-hidden bg-white">
+                            <img
+                              src="/images/technology/iherd-inline-history.webp"
+                              alt="iHerd inline QMT mastitis test history"
+                              className="h-64 w-full object-contain transition-transform duration-300 group-hover:scale-[1.07] sm:h-72"
+                            />
+                          </div>
+                        </figure>
+                      </div>
+                    ) : (
+                      <div className="group flex h-[360px] items-center justify-center overflow-hidden rounded-xl border border-[#DCE5E0] bg-white p-6">
+                        <img
+                          src={item.image}
+                          alt={item.alt}
+                          className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.08] group-active:scale-[1.05]"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-6">
+                    <h3
+                      className="text-2xl font-extrabold tracking-[-0.015em] text-[#0F172A] sm:text-3xl"
+                      style={{ fontFamily: 'var(--font-editorial)' }}
+                    >
+                      {item.heading}
+                    </h3>
+                    <p className="mt-3 text-[16px] leading-[1.72] text-[#475569]">
+                      {item.description}
+                    </p>
+
+                    <dl className="mt-6 divide-y divide-[#E5EAE7] border-y border-[#E5EAE7]">
+                      {item.specs.map(([k, v]) => (
+                        <div key={k} className="flex justify-between gap-4 py-3 text-[14.5px]">
+                          <dt className="text-[#64748B]">{k}</dt>
+                          <dd className="text-right font-semibold text-[#0F172A]">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    <div className="mt-6">
+                      <Link
+                        to={item.ctaTo}
+                        className="inline-flex items-center gap-2 rounded-md bg-[#0B4F3A] px-6 py-3 text-[14.5px] font-bold text-white transition-all duration-200 hover:scale-[1.04] hover:bg-[#063225] active:scale-[0.98]"
+                      >
+                        {item.ctaLabel}
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 5-Stage System Data Pipeline — Tall Half-Frame Height + Pronounced Zoom & Green Hover */}
+          <div className="mt-14">
+            <div className="rounded-t-xl border border-[#DCE5E0] bg-[#F4F8F6] px-6 py-4 text-[13px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
+              System Data Pipeline
+            </div>
+            <div className="grid gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-5">
+              {PIPELINE.map((p) => (
+                <div
+                  key={p.step}
+                  tabIndex={0}
+                  className="group relative flex min-h-[260px] cursor-pointer flex-col justify-between rounded-xl border border-[#DCE5E0] bg-white p-7 shadow-sm transition-all duration-300 ease-out hover:z-20 hover:-translate-y-1.5 hover:scale-[1.05] hover:border-[#0B4F3A] hover:bg-[#0B4F3A] hover:shadow-[0_20px_42px_rgba(11,79,58,0.28)] focus:border-[#0B4F3A] focus:bg-[#0B4F3A] active:scale-[1.03] active:border-[#0B4F3A] active:bg-[#0B4F3A] sm:min-h-[300px] lg:min-h-[340px] lg:p-8"
                 >
-                  Inside the iHerd App
-                </h3>
+                  <p
+                    className="text-4xl font-extrabold tabular-nums text-[#0B4F3A] transition-all duration-300 group-hover:scale-[1.06] group-hover:text-white group-focus:text-white group-active:text-white lg:text-5xl"
+                    style={{ fontFamily: 'var(--font-editorial)' }}
+                  >
+                    {p.step}
+                  </p>
+                  <div className="mt-8">
+                    <p className="text-[19px] font-extrabold leading-snug text-[#0F172A] transition-colors duration-300 group-hover:text-white group-focus:text-white group-active:text-white">
+                      {p.name}
+                    </p>
+                    <p className="mt-2 text-[14.5px] leading-relaxed text-[#64748B] transition-colors duration-300 group-hover:text-[#E8F4EE] group-focus:text-[#E8F4EE] group-active:text-[#E8F4EE]">
+                      {p.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. iHERD DIGITAL PLATFORM */}
+      <section
+        id="iherd"
+        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-transparent py-16 lg:py-20"
+      >
+        <div className="mx-auto w-full max-w-[1380px] space-y-16 px-4 sm:px-6 lg:px-8">
+          {/* Spotlight Split */}
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="group overflow-hidden rounded-xl border border-[#DCE5E0] bg-white lg:col-span-7">
+              <img
+                src="/images/technology/iherd-hero.webp"
+                alt="Dairy farmer using the official iHerd mobile app"
+                loading="lazy"
+                className="aspect-[16/9] w-full object-cover object-right transition-transform duration-300 group-hover:scale-[1.04]"
+              />
+            </div>
+            <div className="lg:col-span-5">
+              <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
+                04 · iHerd Mobile App
+              </p>
+              <h2
+                className="mt-1.5 text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A]"
+                style={{ fontFamily: 'var(--font-editorial)' }}
+              >
+                iHerd: Kisan Dost, Herd Partner
+              </h2>
+              <p className="mt-3 text-[16px] leading-[1.72] text-[#475569]">
+                Developed by Chimertech Private Limited, iHerd is an integrated digital platform
+                connecting dairy farmers to trained Paravets, certified Veterinarians, and
+                authorized sellers for Disease Management, Disease Diagnosis, Artificial
+                Insemination, and Vaccination support.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
                 <a
                   href="https://play.google.com/store/apps/details?id=com.chimertech.iherd&hl=en_IN"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#14533C] hover:underline"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#0B4F3A] px-6 py-3 text-[14.5px] font-bold text-white transition-transform duration-200 hover:scale-[1.06] hover:shadow-lg active:scale-[0.98]"
                 >
-                  Open on Google Play
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  Get on Google Play
+                  <ExternalLink className="h-4 w-4" />
                 </a>
+                <Link
+                  to="/contact?type=demo&subject=iHerd+App"
+                  className="inline-flex items-center rounded-md border-2 border-[#0B4F3A] bg-white px-6 py-3 text-[14.5px] font-bold text-[#0B4F3A] transition-all duration-200 hover:scale-[1.04] hover:bg-[#0B4F3A] hover:text-white active:scale-[0.98] active:bg-[#0B4F3A] active:text-white"
+                >
+                  Onboarding Enquiry
+                </Link>
               </div>
-            </Reveal>
-            <div className="mt-6 grid grid-cols-2 gap-5 sm:gap-6 lg:grid-cols-4">
-              {IHERD_SCREENSHOTS.map((shot, idx) => (
-                <Reveal key={shot.label} delay={idx * 70}>
-                  <figure className="group flex flex-col items-center">
-                    <div className="w-full max-w-[185px] overflow-hidden rounded-[1.4rem] bg-[#141816] p-[5px] shadow-[0_12px_26px_rgba(11,40,30,0.14)] transition-transform duration-300 group-hover:-translate-y-1">
-                      <img
-                        src={shot.src}
-                        alt={shot.alt}
-                        loading="lazy"
-                        className="aspect-[9/20] w-full rounded-[1.1rem] bg-white object-cover object-top"
-                      />
-                    </div>
-                    <figcaption className="mt-2.5 text-[12.5px] font-semibold text-[#2E3431]">
-                      {shot.label}
-                    </figcaption>
-                  </figure>
-                </Reveal>
-              ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* 6. SWISS STICKY-HEADING LAYOUT — CORE INNOVATIONS & WORKFLOW */}
-      <section className="py-12 lg:py-16">
-        <div className="mx-auto w-full max-w-[1380px] space-y-16 px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-            <Reveal className="lg:col-span-4">
-              <div className="lg:sticky lg:top-24">
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#14533C]">
-                  04 · Core Innovations
-                </p>
-                <h2
-                  className="mt-1.5 text-2xl font-semibold leading-[1.15] text-[#141816] [text-wrap:balance] sm:text-3xl"
-                  style={{ fontFamily: 'var(--font-editorial)' }}
-                >
-                  Four pillars behind Chimertech’s diagnostic precision
-                </h2>
+          {/* Underline Role Tabs + Smooth Left/Right Carousel Slide */}
+          <div>
+            <div className="flex flex-col justify-between gap-4 border-b border-[#DCE5E0] sm:flex-row sm:items-end">
+              <h3
+                className="pb-3 text-2xl font-extrabold text-[#0F172A]"
+                style={{ fontFamily: 'var(--font-editorial)' }}
+              >
+                Platform Roles
+              </h3>
+              <div className="flex flex-wrap items-center gap-6">
+                <div className="flex gap-7" role="tablist" aria-label="iHerd user roles">
+                  {IHERD_ROLES.map((r) => {
+                    const selected = r.id === activeRole;
+                    return (
+                      <button
+                        key={r.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setActiveRole(r.id)}
+                        className={`border-b-2 pb-3 text-[14.5px] font-bold transition-colors ${
+                          selected
+                            ? 'border-[#0B4F3A] text-[#0B4F3A]'
+                            : 'border-transparent text-[#64748B] hover:text-[#0B4F3A]'
+                        }`}
+                      >
+                        {r.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-1.5 pb-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const i = IHERD_ROLES.findIndex((x) => x.id === activeRole);
+                      setActiveRole(
+                        IHERD_ROLES[(i - 1 + IHERD_ROLES.length) % IHERD_ROLES.length].id
+                      );
+                    }}
+                    aria-label="Previous role"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0B4F3A] bg-white text-[#0B4F3A] transition hover:bg-[#0B4F3A] hover:text-white active:bg-[#0B4F3A] active:text-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const i = IHERD_ROLES.findIndex((x) => x.id === activeRole);
+                      setActiveRole(IHERD_ROLES[(i + 1) % IHERD_ROLES.length].id);
+                    }}
+                    aria-label="Next role"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0B4F3A] bg-white text-[#0B4F3A] transition hover:bg-[#0B4F3A] hover:text-white active:bg-[#0B4F3A] active:text-white"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
-            </Reveal>
+            </div>
 
-            <div className="divide-y divide-[#E3E7E3] border-y border-[#E3E7E3] lg:col-span-8">
-              {TECH_PILLARS.map((item, idx) => (
-                <Reveal key={item.num} delay={idx * 65}>
-                  <div className="-mx-3 grid gap-3 rounded-xl px-3 py-5 transition-colors duration-200 hover:bg-[#F5F8F5] sm:grid-cols-12 group">
-                    <span className="text-[12.5px] font-bold text-[#14533C] transition-transform duration-200 group-hover:translate-x-1 sm:col-span-2">
-                      {item.num}
-                    </span>
-                    <div className="transition-transform duration-200 group-hover:translate-x-0.5 sm:col-span-10">
-                      <h3
-                        className="text-lg font-semibold text-[#141816] sm:text-xl"
+            <div className="mt-8 overflow-hidden">
+              <div
+                className="flex transition-transform duration-700 ease-out"
+                style={{
+                  transform: `translateX(-${Math.max(
+                    0,
+                    IHERD_ROLES.findIndex((x) => x.id === activeRole)
+                  ) * 100}%)`,
+                }}
+              >
+                {IHERD_ROLES.map((item) => (
+                  <div
+                    key={item.id}
+                    className="grid w-full shrink-0 items-center gap-10 lg:grid-cols-12"
+                  >
+                    <div className="group mx-auto w-full max-w-[360px] overflow-hidden rounded-xl border border-[#DCE5E0] bg-white lg:col-span-4">
+                      <img
+                        src={item.image}
+                        alt={item.alt}
+                        className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
+                      />
+                    </div>
+                    <div className="lg:col-span-8">
+                      <p className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#0B4F3A]">
+                        For {item.label}
+                      </p>
+                      <h4
+                        className="mt-1.5 text-2xl font-extrabold text-[#0F172A] sm:text-3xl"
                         style={{ fontFamily: 'var(--font-editorial)' }}
                       >
                         {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[#3F4642]">
+                      </h4>
+                      <p className="mt-3 max-w-2xl text-[16px] leading-[1.72] text-[#475569]">
                         {item.description}
                       </p>
                     </div>
                   </div>
-                </Reveal>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
 
-          <div>
-            <Reveal>
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#14533C]">
-                Field Workflow
+          {/* Body Condition Score (BCS) */}
+          <div className="grid items-center gap-10 border-t border-[#E5EAE7] pt-14 lg:grid-cols-12">
+            <div className="order-2 lg:order-1 lg:col-span-5">
+              <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
+                Digital Assessment
               </p>
-              <h2
-                className="mt-1.5 max-w-2xl text-2xl font-semibold text-[#141816] [text-wrap:balance]"
+              <h3
+                className="mt-1.5 text-2xl font-extrabold text-[#0F172A] sm:text-3xl"
                 style={{ fontFamily: 'var(--font-editorial)' }}
               >
-                From farm-gate screening to actionable herd intelligence
-              </h2>
-            </Reveal>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {WORKFLOW_STEPS.map((item, idx) => (
-                <Reveal key={item.step} delay={idx * 70} className="h-full">
-                  <div className="card-accent-top group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E3E7E3] bg-[#F8F9F8] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#BFD0C6] hover:bg-white hover:shadow-[0_12px_28px_rgba(11,40,30,0.08)]">
-                    <span
-                      className="text-xl font-semibold text-[#14533C]/45 transition-colors duration-200 group-hover:text-[#14533C]"
-                      style={{ fontFamily: 'var(--font-editorial)' }}
-                    >
-                      {item.step}
-                    </span>
-                    <h3 className="mt-3 text-[16px] font-semibold text-[#141816]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4E5651]">
-                      {item.detail}
-                    </p>
+                Body Condition Score (BCS)
+              </h3>
+              <p className="mt-3 text-[16px] leading-[1.72] text-[#475569]">
+                Digitally assess, record, and monitor the Body Condition Score (BCS) of every
+                animal. Make smarter feeding, breeding, and health management decisions with
+                real-time insights and historical performance tracking.
+              </p>
+            </div>
+            <div className="group order-1 overflow-hidden rounded-xl border border-[#DCE5E0] bg-white lg:order-2 lg:col-span-7">
+              <img
+                src="/images/technology/iherd-bcs.webp"
+                alt="iHerd Body Condition Score mobile monitoring"
+                loading="lazy"
+                className="aspect-[3/2] w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+              />
+            </div>
+          </div>
+
+          {/* 4 App Screens */}
+          <div className="border-t border-[#E5EAE7] pt-14">
+            <div className="mb-8 flex items-baseline justify-between border-b border-[#DCE5E0] pb-3">
+              <h3
+                className="text-2xl font-extrabold text-[#0F172A]"
+                style={{ fontFamily: 'var(--font-editorial)' }}
+              >
+                Inside the iHerd App
+              </h3>
+              <a
+                href="https://play.google.com/store/apps/details?id=com.chimertech.iherd&hl=en_IN"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-[14px] font-bold text-[#0B4F3A] hover:underline"
+              >
+                Google Play
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+            <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+              {APP_SCREENS.map((s) => (
+                <figure key={s.label} className="group flex flex-col items-center">
+                  <figcaption className="mb-3 text-[14px] font-bold text-[#0B4F3A]">
+                    {s.label}
+                  </figcaption>
+                  <div className="w-full max-w-[205px] overflow-hidden rounded-xl border border-[#DCE5E0] bg-white p-1.5 shadow-sm transition-transform duration-300 group-hover:scale-[1.06] group-active:scale-[1.04]">
+                    <img
+                      src={s.src}
+                      alt={s.label}
+                      loading="lazy"
+                      className="aspect-[9/20] w-full rounded-lg object-cover object-top"
+                    />
                   </div>
-                </Reveal>
+                </figure>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 7. AMR STEWARDSHIP CLOSING CARD */}
-      <section className="pb-12">
-        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-[#0B281E] p-7 text-white sm:p-9 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#9ED4BC]">
-                Antimicrobial Stewardship
-              </p>
-              <h2
-                className="mt-2 text-2xl font-semibold leading-[1.15] [text-wrap:balance] sm:text-3xl"
-                style={{ fontFamily: 'var(--font-editorial)' }}
-              >
-                Fighting antimicrobial resistance (AMR) in dairy.
-              </h2>
-              <p className="mt-3 text-[14.5px] leading-[1.62] text-[#D2DDD7]">
-                Subclinical mastitis often goes undetected until it becomes severe, triggering heavy
-                antibiotic treatments and milk rejection. Early reagent-free screening empowers
-                farmers to intervene sooner with herbal and hygiene protocols—protecting consumers,
-                cattle, and farm income.
-              </p>
+      {/* 8. OPERATIONAL IMPACT CARDS (Hover/Active: ZOOM + GREEN CARD + WHITE TEXT) & AMR BANNER WITH AI BG */}
+      <section id="impact" className="scroll-mt-[128px] bg-white/20 py-16 lg:py-20">
+        <div className="mx-auto w-full max-w-[1380px] space-y-16 px-4 sm:px-6 lg:px-8">
+          <div className="grid items-stretch gap-10 lg:grid-cols-12">
+            {/* Left column filled cleanly so no awkward empty white space sits beneath the heading */}
+            <div className="flex flex-col justify-between lg:col-span-4">
+              <div>
+                <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
+                  05 · Farm-Level Benefits
+                </p>
+                <h2
+                  className="mt-2 text-3xl font-extrabold leading-[1.12] tracking-[-0.02em] text-[#0F172A] sm:text-4xl lg:text-[2.65rem]"
+                  style={{ fontFamily: 'var(--font-editorial)' }}
+                >
+                  Operational impact across dairy stakeholders
+                </h2>
+                <p className="mt-4 text-[15.5px] leading-[1.7] text-[#475569]">
+                  From smallholder farms and visiting veterinarians to large dairy cooperatives and
+                  milk unions, Chimertech’s reagent-free diagnostics and connected tools deliver
+                  faster decisions, lower recurring costs, and measurable herd-health visibility.
+                </p>
+              </div>
+
+              <div className="mt-6 space-y-2.5 border-t border-[#DCE5E0] pt-5 text-[14px]">
+                <p className="text-[#1E293B]">
+                  <strong className="text-[#0B4F3A]">Farmers:</strong> Early quarter detection &amp;
+                  healthy yield protection.
+                </p>
+                <p className="text-[#1E293B]">
+                  <strong className="text-[#0B4F3A]">Veterinarians:</strong> 10-second field
+                  readouts synced directly to iHerd.
+                </p>
+                <p className="text-[#1E293B]">
+                  <strong className="text-[#0B4F3A]">Cooperatives:</strong> Longitudinal records
+                  across camps &amp; milk unions.
+                </p>
+              </div>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              <Link
-                to="/products/quadmastest"
-                className="btn-sheen-dark inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0B281E] transition hover:bg-[#EAF1EC] active:scale-[0.97]"
-              >
-                Explore Quadmastest
-              </Link>
-              <Link
-                to="/contact?type=research"
-                className="group inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/10 active:scale-[0.97]"
-              >
-                R&amp;D Collaboration
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
+
+            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8">
+              {BENEFITS.map((b) => (
+                <article
+                  key={b.num}
+                  tabIndex={0}
+                  className="group relative cursor-pointer rounded-xl border border-[#DCE5E0] bg-white p-7 transition-all duration-300 ease-out hover:z-10 hover:scale-[1.04] hover:border-[#0B4F3A] hover:bg-[#0B4F3A] hover:shadow-[0_18px_38px_rgba(11,79,58,0.22)] focus:border-[#0B4F3A] focus:bg-[#0B4F3A] active:scale-[1.03] active:border-[#0B4F3A] active:bg-[#0B4F3A]"
+                >
+                  <p className="text-[14px] font-extrabold tabular-nums text-[#0B4F3A] transition-colors duration-300 group-hover:text-white group-focus:text-white group-active:text-white">
+                    {b.num}
+                  </p>
+                  <h3
+                    className="mt-2.5 text-[19px] font-extrabold text-[#0F172A] transition-colors duration-300 group-hover:text-white group-focus:text-white group-active:text-white"
+                    style={{ fontFamily: 'var(--font-editorial)' }}
+                  >
+                    {b.title}
+                  </h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#475569] transition-colors duration-300 group-hover:text-[#E8F4EE] group-focus:text-[#E8F4EE] group-active:text-[#E8F4EE]">
+                    {b.text}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* ANTIMICROBIAL STEWARDSHIP BANNER — AI Background Image + Card & Button Hovers */}
+          <div className="group relative overflow-hidden rounded-2xl bg-[#062118] text-white shadow-lg transition-all duration-300 ease-out hover:scale-[1.015] hover:shadow-[0_24px_50px_rgba(6,33,24,0.3)] active:scale-[1.01]">
+            <img
+              src="/images/heroes/amr-banner-bg.jpg"
+              alt="Healthy dairy cow cared for sustainably"
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover object-right transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-[#041911]/95 via-[#072B1E]/82 to-[#072B1E]/45"
+            />
+            <div className="relative flex flex-col items-start justify-between gap-8 p-8 sm:p-12 lg:flex-row lg:items-center lg:p-14">
+              <div className="max-w-2xl">
+                <p className="text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#9EE2C3]">
+                  Antimicrobial Stewardship
+                </p>
+                <h2
+                  className="mt-2.5 text-3xl font-extrabold leading-tight tracking-[-0.02em] sm:text-4xl"
+                  style={{ fontFamily: 'var(--font-editorial)' }}
+                >
+                  Fighting antimicrobial resistance (AMR) in dairy.
+                </h2>
+                <p className="mt-4 text-[16px] leading-[1.7] text-[#E2EFE9]">
+                  Subclinical mastitis often goes undetected until it becomes severe, triggering
+                  heavy antibiotic treatments and milk rejection. Early reagent-free screening
+                  empowers farmers to intervene sooner with herbal and hygiene protocols—protecting
+                  consumers, cattle, and farm income.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-3">
+                <Link
+                  to="/contact?type=demo&subject=Technology+Platform"
+                  className="inline-flex items-center gap-2 rounded-md bg-white px-6 py-3.5 text-[14.5px] font-bold text-[#0B4F3A] transition-all duration-200 hover:scale-[1.05] hover:bg-[#138560] hover:text-white active:scale-[0.98] active:bg-[#138560] active:text-white"
+                >
+                  Request Technical Demo
+                </Link>
+                <Link
+                  to="/contact?type=research"
+                  className="inline-flex items-center gap-2 rounded-md border-2 border-white/75 bg-white/10 px-6 py-3.5 text-[14.5px] font-bold text-white backdrop-blur-sm transition-all duration-200 hover:scale-[1.05] hover:border-white hover:bg-white hover:text-[#0B4F3A] active:scale-[0.98] active:bg-white active:text-[#0B4F3A]"
+                >
+                  R&amp;D Collaboration
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
