@@ -396,13 +396,13 @@ export default function Technology() {
 
   return (
     <div className="relative isolate min-h-screen overflow-x-clip bg-[#F3F7F5] font-[var(--font-corp)] text-[#0F172A]">
-      {/* Rich Full-Page Corporate Background Image (bounded strictly to this page so Footer stays fully visible) */}
+      {/* Balanced Full-Page Corporate Background Image (bounded strictly to this page so Footer stays fully visible) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#D5E0DA]"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#E5ECE8]"
       >
         <div
-          className="h-full w-full opacity-[0.72] brightness-[0.98] contrast-[1.06] saturate-[0.92]"
+          className="h-full w-full opacity-[0.42] brightness-[1.06] contrast-[1.02] saturate-[0.78]"
           style={{
             backgroundImage: "url('/images/heroes/institutional-enquiries-bg.jpg')",
             backgroundSize: 'cover',
@@ -410,7 +410,7 @@ export default function Technology() {
             backgroundAttachment: 'fixed',
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F2F6F4]/36 via-[#F5F8F6]/26 to-[#E2EBE6]/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F2F6F4]/50 via-[#F5F8F6]/44 to-[#E4ECE8]/54" />
       </div>
 
       <ScrollProgress />
@@ -497,12 +497,12 @@ export default function Technology() {
         </div>
       </div>
 
-      {/* 2. OUR FOCUS — SINGLE FULL-LINE FULL-WIDTH BAND */}
+      {/* 2. OUR FOCUS — INTERACTIVE SECTION CARD */}
       <section
         id="focus"
-        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-white/25 py-12 lg:py-16"
+        className="scroll-mt-[128px] bg-transparent px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
       >
-        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
+        <div className="group/sec mx-auto w-full max-w-[1380px] rounded-2xl border border-[#DCE5E0]/45 bg-transparent p-6 transition-all duration-300 ease-out hover:border-[#0B4F3A]/55 hover:bg-white hover:shadow-[0_22px_52px_rgba(6,33,24,0.18)] sm:p-10 lg:p-12">
           <Reveal>
             <div className="w-full border-l-4 border-[#0B4F3A] pl-6 sm:pl-8">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -512,11 +512,11 @@ export default function Technology() {
                 >
                   Our Focus
                 </h2>
-                <span className="text-[14px] font-semibold text-[#64748B]">
+                <span className="text-[14px] font-semibold text-[#64748B] transition-colors duration-300 group-hover/sec:text-[#334155]">
                   Science &amp; Sustainability
                 </span>
               </div>
-              <p className="mt-3 w-full text-[17.5px] leading-[1.72] text-[#1E293B] sm:text-[19px]">
+              <p className="mt-3 w-full text-[17.5px] leading-[1.72] text-[#334155] transition-colors duration-300 group-hover/sec:text-[#0F172A] sm:text-[19px]">
                 Chimertech Private Limited focuses on scientific and technological concepts to
                 create sustainable and eco-friendly practices in the field of animal husbandry,
                 veterinary science, bioelectronics, biotechnology, and healthcare—developing rapid,
@@ -528,9 +528,9 @@ export default function Technology() {
         </div>
       </section>
 
-      {/* 3. MASTITIS MANAGEMENT CONTINUUM (Plain white image backgrounds + hover zoom) */}
-      <section className="border-b border-[#B9CCC2]/70 bg-transparent py-16 lg:py-20">
-        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
+      {/* 3. MASTITIS MANAGEMENT CONTINUUM — INTERACTIVE SECTION CARD */}
+      <section className="bg-transparent px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <div className="group/sec mx-auto w-full max-w-[1380px] rounded-2xl border border-[#DCE5E0]/45 bg-transparent p-6 transition-all duration-300 ease-out hover:border-[#0B4F3A]/55 hover:bg-white hover:shadow-[0_22px_52px_rgba(6,33,24,0.18)] sm:p-10 lg:p-12">
           <Reveal className="mb-10 max-w-3xl">
             <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
               Mastitis Management
@@ -541,7 +541,7 @@ export default function Technology() {
             >
               One stop solution for mastitis management
             </h2>
-            <p className="mt-2.5 text-[16px] text-[#475569]">
+            <p className="mt-2.5 text-[16px] text-[#475569] transition-colors duration-300 group-hover/sec:text-[#1E293B]">
               Prevention, detection, and recovery protocols designed to work together across the
               dairy herd.
             </p>
@@ -588,12 +588,13 @@ export default function Technology() {
         </div>
       </section>
 
-      {/* 4. WORKING PRINCIPLE — FULL-SCREEN-WIDTH SLIDING CAROUSEL */}
+      {/* 4. WORKING PRINCIPLE — INTERACTIVE HEADER CARD + FULL-SCREEN-WIDTH SLIDING CAROUSEL */}
       <section
         id="principle"
-        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-white/25 py-16 lg:py-20"
+        className="scroll-mt-[128px] bg-transparent py-8 lg:py-10"
       >
-        <div className="mx-auto mb-8 flex w-full max-w-[1380px] flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div className="group/sec mx-auto mb-6 flex w-full max-w-[1380px] flex-wrap items-end justify-between gap-4 rounded-2xl border border-[#DCE5E0]/45 bg-transparent p-6 transition-all duration-300 ease-out hover:border-[#0B4F3A]/55 hover:bg-white hover:shadow-[0_22px_52px_rgba(6,33,24,0.18)] sm:p-10 lg:p-12">
           <div className="max-w-3xl">
             <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
               01 · Working Principle
@@ -604,7 +605,7 @@ export default function Technology() {
             >
               How reagent-free bioelectronic mastitis detection works
             </h2>
-            <p className="mt-2.5 text-[16px] text-[#475569]">
+            <p className="mt-2.5 text-[16px] text-[#475569] transition-colors duration-300 group-hover/sec:text-[#1E293B]">
               Designed to detect subclinical inflammation early—without liquid reagents, test
               strips, or laboratory turnaround delays.
             </p>
@@ -628,11 +629,12 @@ export default function Technology() {
               <ChevronRight className="h-5 w-5" />
             </button>
           </div>
+          </div>
         </div>
 
-        {/* Full-screen-width Sliding Flash Card (dots included inside full-card hover zoom!) */}
+        {/* Full-screen-width Sliding Flash Card (transparent at rest, rich dark emerald spotlight + full-card & dots zoom on hover!) */}
         <div
-          className="group/flash relative mx-auto w-full max-w-full overflow-hidden bg-[#0A2018] brightness-[0.94] transition-all duration-300 ease-out hover:scale-[1.015] hover:brightness-100 hover:shadow-[0_24px_54px_rgba(6,33,24,0.32)] active:scale-[1.008]"
+          className="group/flash relative mx-auto w-full max-w-full overflow-hidden border-y border-[#DCE5E0]/60 bg-transparent transition-all duration-300 ease-out hover:scale-[1.015] hover:border-[#0A2018] hover:bg-[#0A2018] hover:shadow-[0_24px_54px_rgba(6,33,24,0.32)] active:scale-[1.008] active:bg-[#0A2018]"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onTouchStart={() => setPaused(true)}
@@ -646,31 +648,31 @@ export default function Technology() {
               <div
                 key={slide.num}
                 tabIndex={0}
-                className="flex min-h-[360px] w-full shrink-0 cursor-pointer items-center bg-[#0A2018] sm:min-h-[410px]"
+                className="flex min-h-[360px] w-full shrink-0 cursor-pointer items-center bg-transparent sm:min-h-[410px]"
               >
                 <div className="mx-auto grid w-full max-w-[1380px] items-center gap-8 px-6 py-14 sm:px-10 md:grid-cols-12 lg:py-20">
                   <div className="md:col-span-3">
                     <span
-                      className="inline-block text-7xl font-extrabold leading-none text-[#C6DDD3]/45 transition-colors duration-300 group-hover/flash:text-white sm:text-8xl lg:text-[7rem]"
+                      className="inline-block text-7xl font-extrabold leading-none text-[#0B4F3A]/35 transition-colors duration-300 group-hover/flash:text-white group-active/flash:text-white sm:text-8xl lg:text-[7rem]"
                       style={{ fontFamily: 'var(--font-editorial)' }}
                     >
                       {slide.num}
                     </span>
                   </div>
                   <div className="md:col-span-9">
-                    <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#9EE2C3]">
+                    <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#0B4F3A] transition-colors duration-300 group-hover/flash:text-[#9EE2C3] group-active/flash:text-[#9EE2C3]">
                       {slide.tag}
                     </p>
                     <h3
-                      className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-[2.75rem]"
+                      className="mt-3 text-3xl font-extrabold leading-tight text-[#0F172A] transition-colors duration-300 group-hover/flash:text-white group-active/flash:text-white sm:text-4xl lg:text-[2.75rem]"
                       style={{ fontFamily: 'var(--font-editorial)' }}
                     >
                       {slide.title}
                     </h3>
-                    <p className="mt-4 max-w-3xl text-[17.5px] leading-[1.7] text-[#D8E8E0] sm:text-[19px]">
+                    <p className="mt-4 max-w-3xl text-[17.5px] leading-[1.7] text-[#334155] transition-colors duration-300 group-hover/flash:text-[#D8E8E0] group-active/flash:text-[#D8E8E0] sm:text-[19px]">
                       {slide.text}
                     </p>
-                    <p className="mt-6 inline-block rounded-full border border-[#9EE2C3]/35 bg-[#0D3326] px-4 py-1.5 text-[13.5px] font-semibold text-[#D6F5E6]">
+                    <p className="mt-6 inline-block rounded-full border border-[#0B4F3A]/35 bg-[#ECF8F2]/80 px-4 py-1.5 text-[13.5px] font-semibold text-[#0B4F3A] transition-colors duration-300 group-hover/flash:border-[#9EE2C3]/35 group-hover/flash:bg-[#0D3326] group-hover/flash:text-[#D6F5E6] group-active/flash:border-[#9EE2C3]/35 group-active/flash:bg-[#0D3326] group-active/flash:text-[#D6F5E6]">
                       {slide.highlight}
                     </p>
                   </div>
@@ -688,7 +690,9 @@ export default function Technology() {
                 onClick={() => setSlideIdx(i)}
                 aria-label={`Go to slide ${s.num}`}
                 className={`h-2.5 rounded-full transition-all duration-300 ${
-                  slideIdx === i ? 'w-9 bg-[#9EE2C3]' : 'w-2.5 bg-white/35 hover:bg-white/70'
+                  slideIdx === i
+                    ? 'w-9 bg-[#0B4F3A] group-hover/flash:bg-[#9EE2C3] group-active/flash:bg-[#9EE2C3]'
+                    : 'w-2.5 bg-[#0F172A]/25 hover:bg-[#0F172A]/55 group-hover/flash:bg-white/35 group-hover/flash:hover:bg-white/70'
                 }`}
               />
             ))}
@@ -696,12 +700,12 @@ export default function Technology() {
         </div>
       </section>
 
-      {/* 5. OFFICIAL QUARTER-WISE TELEMETRY DATA + MOVED FIELD UNITS & SPECS UNDERNEATH */}
+      {/* 5. OFFICIAL QUARTER-WISE TELEMETRY DATA — INTERACTIVE SECTION CARD */}
       <section
         id="telemetry"
-        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-transparent py-16 lg:py-20"
+        className="scroll-mt-[128px] bg-transparent px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
       >
-        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
+        <div className="group/sec mx-auto w-full max-w-[1380px] rounded-2xl border border-[#DCE5E0]/45 bg-transparent p-6 transition-all duration-300 ease-out hover:border-[#0B4F3A]/55 hover:bg-white hover:shadow-[0_22px_52px_rgba(6,33,24,0.18)] sm:p-10 lg:p-12">
           <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#DCE5E0] pb-5 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
@@ -949,12 +953,12 @@ export default function Technology() {
         </div>
       </section>
 
-      {/* 6. CONNECTED IoT & AI MILK ANALYSIS */}
+      {/* 6. CONNECTED IoT & AI MILK ANALYSIS — INTERACTIVE SECTION CARD */}
       <section
         id="iot-systems"
-        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-white/25 py-16 lg:py-20"
+        className="scroll-mt-[128px] bg-transparent px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
       >
-        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
+        <div className="group/sec mx-auto w-full max-w-[1380px] rounded-2xl border border-[#DCE5E0]/45 bg-transparent p-6 transition-all duration-300 ease-out hover:border-[#0B4F3A]/55 hover:bg-white hover:shadow-[0_22px_52px_rgba(6,33,24,0.18)] sm:p-10 lg:p-12">
           <div className="max-w-2xl">
             <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0B4F3A]">
               03 · Chimertech IoT’s &amp; AI Solutions
@@ -1139,12 +1143,12 @@ export default function Technology() {
         </div>
       </section>
 
-      {/* 7. iHERD DIGITAL PLATFORM */}
+      {/* 7. iHERD DIGITAL PLATFORM — INTERACTIVE SECTION CARD */}
       <section
         id="iherd"
-        className="scroll-mt-[128px] border-b border-[#B9CCC2]/70 bg-transparent py-16 lg:py-20"
+        className="scroll-mt-[128px] bg-transparent px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
       >
-        <div className="mx-auto w-full max-w-[1380px] space-y-16 px-4 sm:px-6 lg:px-8">
+        <div className="group/sec mx-auto w-full max-w-[1380px] space-y-16 rounded-2xl border border-[#DCE5E0]/45 bg-transparent p-6 transition-all duration-300 ease-out hover:border-[#0B4F3A]/55 hover:bg-white hover:shadow-[0_22px_52px_rgba(6,33,24,0.18)] sm:p-10 lg:p-12">
           {/* Spotlight Split */}
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="group overflow-hidden rounded-xl border border-[#DCE5E0] bg-white lg:col-span-7">
@@ -1361,10 +1365,11 @@ export default function Technology() {
         </div>
       </section>
 
-      {/* 8. OPERATIONAL IMPACT CARDS (Hover/Active: ZOOM + GREEN CARD + WHITE TEXT) & AMR BANNER WITH AI BG */}
-      <section id="impact" className="scroll-mt-[128px] bg-white/20 py-16 lg:py-20">
-        <div className="mx-auto w-full max-w-[1380px] space-y-16 px-4 sm:px-6 lg:px-8">
-          <div className="grid items-stretch gap-10 lg:grid-cols-12">
+      {/* 8. OPERATIONAL IMPACT CARDS — INTERACTIVE SECTION CARD & AMR BANNER */}
+      <section id="impact" className="scroll-mt-[128px] bg-transparent px-4 pt-8 pb-16 sm:px-6 lg:px-8 lg:pt-10 lg:pb-20">
+        <div className="mx-auto w-full max-w-[1380px] space-y-10">
+          <div className="group/sec rounded-2xl border border-[#DCE5E0]/45 bg-transparent p-6 transition-all duration-300 ease-out hover:border-[#0B4F3A]/55 hover:bg-white hover:shadow-[0_22px_52px_rgba(6,33,24,0.18)] sm:p-10 lg:p-12">
+            <div className="grid items-stretch gap-10 lg:grid-cols-12">
             {/* Left column filled cleanly so no awkward empty white space sits beneath the heading */}
             <div className="flex flex-col justify-between lg:col-span-4">
               <div>
@@ -1377,7 +1382,7 @@ export default function Technology() {
                 >
                   Operational impact across dairy stakeholders
                 </h2>
-                <p className="mt-4 text-[15.5px] leading-[1.7] text-[#475569]">
+                <p className="mt-4 text-[15.5px] leading-[1.7] text-[#475569] transition-colors duration-300 group-hover/sec:text-[#1E293B]">
                   From smallholder farms and visiting veterinarians to large dairy cooperatives and
                   milk unions, Chimertech’s reagent-free diagnostics and connected tools deliver
                   faster decisions, lower recurring costs, and measurable herd-health visibility.
@@ -1385,15 +1390,15 @@ export default function Technology() {
               </div>
 
               <div className="mt-6 space-y-2.5 border-t border-[#DCE5E0] pt-5 text-[14px]">
-                <p className="text-[#1E293B]">
+                <p className="text-[#334155] transition-colors duration-300 group-hover/sec:text-[#0F172A]">
                   <strong className="text-[#0B4F3A]">Farmers:</strong> Early quarter detection &amp;
                   healthy yield protection.
                 </p>
-                <p className="text-[#1E293B]">
+                <p className="text-[#334155] transition-colors duration-300 group-hover/sec:text-[#0F172A]">
                   <strong className="text-[#0B4F3A]">Veterinarians:</strong> 10-second field
                   readouts synced directly to iHerd.
                 </p>
-                <p className="text-[#1E293B]">
+                <p className="text-[#334155] transition-colors duration-300 group-hover/sec:text-[#0F172A]">
                   <strong className="text-[#0B4F3A]">Cooperatives:</strong> Longitudinal records
                   across camps &amp; milk unions.
                 </p>
@@ -1421,6 +1426,7 @@ export default function Technology() {
                   </p>
                 </article>
               ))}
+            </div>
             </div>
           </div>
 
