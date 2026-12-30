@@ -719,7 +719,18 @@ export default function Products() {
             >
               {sidebarOpen && (
                 <aside className="min-w-0">
-                  <div className="rounded-xl border border-[#DCE5E0] bg-white p-4 lg:sticky lg:top-[104px]">
+                  <div className="relative rounded-xl border border-[#DCE5E0] bg-white p-4 lg:sticky lg:top-[104px]">
+                    {/* Side-edge Close Handle Tab (Desktop) */}
+                    <button
+                      type="button"
+                      onClick={() => setSidebarOpen(false)}
+                      aria-label="Close categories sidebar"
+                      title="Hide categories"
+                      className="absolute -right-4 top-1/2 z-20 hidden h-10 w-8 -translate-y-1/2 items-center justify-center rounded-r-lg border border-l-0 border-[#063225] bg-[#0B4F3A] text-white shadow-md transition-all duration-200 hover:bg-[#063225] hover:translate-x-0.5 lg:flex"
+                    >
+                      <PanelLeftClose className="h-4 w-4" />
+                    </button>
+
                     <div className="mb-3 flex items-center justify-between border-b border-[#E5EAE7] pb-2.5">
                       <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#0B4F3A]">
                         Our Product Categories
@@ -729,10 +740,10 @@ export default function Products() {
                         onClick={() => setSidebarOpen(false)}
                         aria-label="Close categories sidebar"
                         title="Hide categories"
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-semibold text-[#475569] transition hover:bg-[#EAF4EF] hover:text-[#0B4F3A]"
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-semibold text-[#475569] transition hover:bg-[#EAF4EF] hover:text-[#0B4F3A] lg:hidden"
                       >
                         <PanelLeftClose className="h-4 w-4" />
-                        <span className="sr-only sm:not-sr-only">Close</span>
+                        <span>Close</span>
                       </button>
                     </div>
 
